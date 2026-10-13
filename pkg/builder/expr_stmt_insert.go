@@ -36,7 +36,7 @@ func (s *StmtInsert) IsNil() bool {
 
 func (s *StmtInsert) Frag(ctx context.Context) frag.Iter {
 	return func(yield func(string, []any) bool) {
-		comments := ExtractAdditions(addition_COMMENT, s.additions...)
+		comments := ExtractAdditions(Addition_COMMENT, s.additions...)
 		if !frag.IsNil(comments) {
 			for q, args := range comments.Frag(ctx) {
 				if !yield(q, args) {

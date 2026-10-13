@@ -29,7 +29,7 @@ type onconflict struct {
 }
 
 func (o onconflict) Type() AdditionType {
-	return addition_ON_CONFLICT
+	return Addition_ON_CONFLICT
 }
 
 func (o onconflict) DoNothing() OnConflictAddition {

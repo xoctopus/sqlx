@@ -25,7 +25,7 @@ type limit struct {
 }
 
 func (l *limit) Type() AdditionType {
-	return addition_LIMIT
+	return Addition_LIMIT
 }
 
 func (l *limit) Offset(offset int64) LimitAddition {

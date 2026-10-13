@@ -51,7 +51,7 @@ type order struct {
 func (o *order) asOrderAddition() {}
 
 func (o *order) Type() AdditionType {
-	return addition_ORDER_BY
+	return Addition_ORDER_BY
 }
 
 func (o *order) IsNil() bool {
@@ -90,7 +90,7 @@ type orders struct {
 }
 
 func (o *orders) Type() AdditionType {
-	return addition_ORDER_BY
+	return Addition_ORDER_BY
 }
 
 func (o *orders) IsNil() bool {

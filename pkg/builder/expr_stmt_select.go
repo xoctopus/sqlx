@@ -47,13 +47,13 @@ func (s *StmtSelect) Frag(ctx context.Context) frag.Iter {
 		if frag.IsNil(a) {
 			continue
 		}
-		if a.Type() == addition_JOIN {
+		if a.Type() == Addition_JOIN {
 			ctx = WithToggles(ctx, TOGGLE__MULTI_TABLE)
 		}
 	}
 
 	return func(yield func(string, []any) bool) {
-		comments := ExtractAdditions(addition_COMMENT, s.additions...)
+		comments := ExtractAdditions(Addition_COMMENT, s.additions...)
 		if !frag.IsNil(comments) {
 			for q, args := range comments.Frag(ctx) {
 				yield(q, args)

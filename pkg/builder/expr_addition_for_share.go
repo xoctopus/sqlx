@@ -9,7 +9,7 @@ import (
 // ForShare builds a FOR SHARE lock clause.
 func ForShare(modifiers ...string) Addition {
 	return AsAddition(
-		addition_FOR_SHARE,
+		Addition_FOR_SHARE,
 		frag.Lit(strings.Join(append([]string{"FOR SHARE"}, modifiers...), " ")),
 	)
 }

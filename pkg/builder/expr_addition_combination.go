@@ -36,7 +36,7 @@ type combination struct {
 }
 
 func (combination) Type() AdditionType {
-	return addition_COMBINATION
+	return Addition_COMBINATION
 }
 
 func (c combination) All(stmt SelectStatement) CombinationAddition {

@@ -19,18 +19,18 @@ type Addition interface {
 type AdditionType int8
 
 const (
-	addition_JOIN AdditionType = iota + 1
-	addition_WHERE
-	addition_GROUP_BY
-	addition_ORDER_BY
-	addition_ON_CONFLICT
-	addition_ON_DUPLICATE
-	addition_LIMIT
-	addition_RETURNING
-	addition_FOR_UPDATE
-	addition_FOR_SHARE
-	addition_COMBINATION
-	addition_COMMENT = 127
+	Addition_JOIN AdditionType = iota + 1
+	Addition_WHERE
+	Addition_GROUP_BY
+	Addition_ORDER_BY
+	Addition_ON_CONFLICT
+	Addition_ON_DUPLICATE
+	Addition_LIMIT
+	Addition_RETURNING
+	Addition_FOR_UPDATE
+	Addition_FOR_SHARE
+	Addition_COMBINATION
+	Addition_COMMENT = 127
 )
 
 // Additions is an ordered collection of Addition clauses.
@@ -47,8 +47,8 @@ func (as Additions) Frag(ctx context.Context) frag.Iter {
 		})
 
 		for _, a := range additions {
-			if HasToggle(ctx, TOGGLE__SKIP_COMMENTS) && a.Type() == addition_COMMENT ||
-				HasToggle(ctx, TOGGLE__SKIP_JOIN) && a.Type() == addition_JOIN {
+			if HasToggle(ctx, TOGGLE__SKIP_COMMENTS) && a.Type() == Addition_COMMENT ||
+				HasToggle(ctx, TOGGLE__SKIP_JOIN) && a.Type() == Addition_JOIN {
 				continue
 			}
 
@@ -56,7 +56,7 @@ func (as Additions) Frag(ctx context.Context) frag.Iter {
 				continue
 			}
 
-			if a.Type() != addition_COMMENT {
+			if a.Type() != Addition_COMMENT {
 				if !yield(" ", nil) {
 					return
 				}

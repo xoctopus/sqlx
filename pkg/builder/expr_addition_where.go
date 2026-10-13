@@ -21,7 +21,7 @@ type where struct {
 }
 
 func (w *where) Type() AdditionType {
-	return addition_WHERE
+	return Addition_WHERE
 }
 
 func (w *where) IsNil() bool {

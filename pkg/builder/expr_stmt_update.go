@@ -64,7 +64,7 @@ func (s *StmtUpdate) Frag(ctx context.Context) frag.Iter {
 		hasFrom = true
 	}
 	for _, a := range s.additions {
-		if a.Type() == addition_JOIN {
+		if a.Type() == Addition_JOIN {
 			ctx = WithToggles(ctx, TOGGLE__MULTI_TABLE)
 			hasJoin = true
 		}
@@ -76,7 +76,7 @@ func (s *StmtUpdate) Frag(ctx context.Context) frag.Iter {
 	)
 
 	return func(yield func(string, []any) bool) {
-		comments := ExtractAdditions(addition_COMMENT, s.additions...)
+		comments := ExtractAdditions(Addition_COMMENT, s.additions...)
 		if !frag.IsNil(comments) {
 			for q, args := range comments.Frag(ctx) {
 				if !yield(q, args) {
@@ -108,7 +108,7 @@ func (s *StmtUpdate) Frag(ctx context.Context) frag.Iter {
 			}
 		}
 
-		joins := ExtractAdditions(addition_JOIN, s.additions...)
+		joins := ExtractAdditions(Addition_JOIN, s.additions...)
 		if !frag.IsNil(joins) {
 			for q, args := range joins.Frag(ctx) {
 				if !yield(q, args) {

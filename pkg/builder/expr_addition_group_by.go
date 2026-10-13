@@ -24,7 +24,7 @@ type groupby struct {
 }
 
 func (g *groupby) Type() AdditionType {
-	return addition_GROUP_BY
+	return Addition_GROUP_BY
 }
 
 func (g *groupby) Having(cond frag.Fragment) GroupByAddition {

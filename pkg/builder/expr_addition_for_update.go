@@ -9,7 +9,7 @@ import (
 // ForUpdate builds a FOR UPDATE lock clause.
 func ForUpdate(modifiers ...string) Addition {
 	return AsAddition(
-		addition_FOR_UPDATE,
+		Addition_FOR_UPDATE,
 		frag.Lit(strings.Join(append([]string{"FOR UPDATE"}, modifiers...), " ")),
 	)
 }

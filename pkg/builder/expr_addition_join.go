@@ -57,7 +57,7 @@ type join struct {
 }
 
 func (j *join) Type() AdditionType {
-	return addition_JOIN
+	return Addition_JOIN
 }
 
 func (j *join) On(cond frag.Fragment) JoinAddition {

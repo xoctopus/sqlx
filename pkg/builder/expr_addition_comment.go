@@ -27,7 +27,7 @@ type comment struct {
 }
 
 func (c *comment) Type() AdditionType {
-	return addition_COMMENT
+	return Addition_COMMENT
 }
 
 func (c *comment) IsNil() bool {

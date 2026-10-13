@@ -24,7 +24,7 @@ type returning struct {
 }
 
 func (r *returning) Type() AdditionType {
-	return addition_RETURNING
+	return Addition_RETURNING
 }
 
 func (r *returning) IsNil() bool {

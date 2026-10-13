@@ -18,7 +18,7 @@ type onduplicate struct {
 }
 
 func (o onduplicate) Type() AdditionType {
-	return addition_ON_DUPLICATE
+	return Addition_ON_DUPLICATE
 }
 
 func (o *onduplicate) IsNil() bool {
