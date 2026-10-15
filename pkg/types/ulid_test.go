@@ -1,6 +1,7 @@
 package types_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	. "github.com/xoctopus/x/testx"
@@ -30,6 +31,27 @@ func TestULID(t *testing.T) {
 		Expect(t, u.DBFixedWidth(""), Equal(new(uint64(16))))
 	})
 
-	t.Log(u.BigInt())
-	t.Log(u.String())
+	t.Run("OpenAPISchemaType", func(t *testing.T) {
+		Expect(t, u.OpenAPISchemaType(), Equal([]string{"string"}))
+	})
+
+	t.Run("JSONIntegerString", func(t *testing.T) {
+		data, err := u.MarshalJSON()
+		Expect(t, err, Succeed())
+		Expect(t, json.Valid(data), BeTrue())
+
+		var v types.ULID
+		Expect(t, v.UnmarshalJSON(data), Succeed())
+		Expect(t, v, Equal(u))
+	})
+
+	t.Run("TextCrockford", func(t *testing.T) {
+		text, err := u.MarshalText()
+		Expect(t, err, Succeed())
+		Expect(t, string(text), Equal(u.String()))
+
+		var v types.ULID
+		Expect(t, v.UnmarshalText(text), Succeed())
+		Expect(t, v, Equal(u))
+	})
 }
