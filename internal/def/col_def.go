@@ -136,6 +136,10 @@ func (d *ColumnDef) ParseDBTag(flag *reflectx.Flag) {
 			d.Deprecated = &DeprecatedActions{RenameTo: o.Value()}
 		}
 	}
+	must.BeTrueF(
+		!(d.AutoInc && d.AutoRandom),
+		"column cannot be both autoincr and autorand",
+	)
 }
 
 type DeprecatedActions struct {

@@ -2,10 +2,11 @@
 <a name="HEAD"></a>
 ## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.5...HEAD)
 
-> 2026-12-12
+> 2026-12-13
 
 ### Feat
 
+* **types:** refine ID/Serial, add Random pk
 * **types:** decimal JSON and OpenAPI for ULID
 
 ### Refactor

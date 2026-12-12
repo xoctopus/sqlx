@@ -78,4 +78,10 @@ func TestParseColDef(t *testing.T) {
 			Expect(t, got, Equal(c.def))
 		})
 	}
+
+	t.Run("AutoIncAndAutoRandomConflict", func(t *testing.T) {
+		ExpectPanic[error](t, func() {
+			def.ParseColDef(typ, reflect.StructTag(`db:",autoincr,autorand"`))
+		})
+	})
 }
