@@ -1,6 +1,21 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.4...HEAD)
+## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.5...HEAD)
+
+> 2026-12-12
+
+### Feat
+
+* **types:** decimal JSON and OpenAPI for ULID
+
+### Refactor
+
+* **builder:** export Addition enums
+* **deps:** migrate logx to github.com/xoctopus/x/logx
+
+
+<a name="v0.4.5"></a>
+## [v0.4.5](https://github.com/xoctopus/sqlx/compare/v0.4.4...v0.4.5)
 
 > 2026-10-08
 
@@ -13,6 +28,10 @@
 * **deps:** bump modernc.org/sqlite from 1.57.0 to 1.58.0
 * **deps:** bump github.com/xoctopus/x from 0.5.8 to 0.5.9
 * **deps:** bump github.com/xoctopus/logx from 0.3.8 to 0.3.9
+
+### Fix
+
+* **types:** treat empty string as empty ArrayAsList in ParseArrayAsList
 
 
 <a name="v0.4.4"></a>

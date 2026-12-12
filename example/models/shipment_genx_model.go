@@ -14,6 +14,7 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 	"github.com/xoctopus/sqlx/pkg/helper"
 	"github.com/xoctopus/sqlx/pkg/session"
+	"github.com/xoctopus/sqlx/pkg/types"
 	"github.com/xoctopus/sqlx/pkg/types/sqltime"
 )
 
@@ -45,7 +46,7 @@ func init() {
 			UIOrderID:    m.MK("ui_order_id"),
 			UITrackingNo: m.MK("ui_tracking_no"),
 		},
-		ID:          modeled.CT[Shipment, int64](m.C("ID")),
+		ID:          modeled.CT[Shipment, types.ID](m.C("ID")),
 		OrderID:     modeled.CT[Shipment, OrderID](m.C("OrderID")),
 		TrackingNo:  modeled.CT[Shipment, string](m.C("TrackingNo")),
 		Carrier:     modeled.CT[Shipment, string](m.C("Carrier")),
@@ -76,7 +77,7 @@ type tShipment struct {
 	schema string
 
 	// 自增主键
-	ID      modeled.TCol[Shipment, int64]
+	ID      modeled.TCol[Shipment, types.ID]
 	OrderID modeled.TCol[Shipment, OrderID]
 	// 物流单号
 	TrackingNo modeled.TCol[Shipment, string]
@@ -115,7 +116,7 @@ func (t *tShipment) AssignmentFor(m *Shipment, expects ...builder.Col) builder.A
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

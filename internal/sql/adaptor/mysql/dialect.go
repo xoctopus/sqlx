@@ -153,7 +153,7 @@ func (d dialect) ModifyColumn(next, curr builder.Col) frag.Fragment {
 	nextDef := builder.GetColDef(next)
 	currDef := builder.GetColDef(curr)
 
-	if nextDef.AutoInc {
+	if nextDef.IsAutoGen() {
 		// maybe multi steps
 		return nil
 	}
@@ -390,8 +390,8 @@ func (d dialect) modifiers(dd builder.ColumnDef) (modifiers []string) {
 	if v := dd.OnUpdate; v != nil {
 		modifiers = append(modifiers, "ON UPDATE "+*v)
 	}
-	// AutoInc ==> AUTO_INCREMENT
-	if dd.AutoInc {
+	// AutoInc / AutoRandom ==> AUTO_INCREMENT
+	if dd.IsAutoGen() {
 		modifiers = append(modifiers, "AUTO_INCREMENT")
 	}
 	// // Comment ==> COMMENT '...'

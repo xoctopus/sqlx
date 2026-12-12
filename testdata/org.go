@@ -10,7 +10,7 @@ import "github.com/xoctopus/sqlx/pkg/types"
 // @model idx=i_name;Name;DeletedAt
 // @model idx=i_belonged;Belonged
 type Org struct {
-	types.AutoIncID
+	types.Serial
 
 	RelOrg
 	OrgData

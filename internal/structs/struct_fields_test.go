@@ -21,7 +21,7 @@ type RefUser struct {
 }
 
 type User struct {
-	types.AutoIncID
+	types.Serial
 
 	RefUser
 	RefOrg
@@ -51,12 +51,12 @@ func ExampleFieldsFor() {
 	}
 
 	// Output:
-	// f_id       uint64 [0 0]
+	// f_id       ID     [0 0]
 	// f_user_id  uint64 [1 0]
 	// f_org_id   uint64 [2 0]
 	// f_name     string [3 0]
 	// f_age      int    [3 1]
-	// f_id       uint64 [0 0]
+	// f_id       ID     [0 0]
 	// f_user_id  uint64 [1 0]
 	// f_org_id   uint64 [2 0]
 	// f_name     string [3 0]

@@ -16,12 +16,14 @@ import (
 
 	"github.com/xoctopus/sqlx/hack"
 	"github.com/xoctopus/sqlx/internal/def"
+	"github.com/xoctopus/sqlx/internal/diff"
 	"github.com/xoctopus/sqlx/internal/sql/adaptor"
 	"github.com/xoctopus/sqlx/internal/sql/adaptor/mysql"
 	"github.com/xoctopus/sqlx/internal/sql/loggingdriver"
 	"github.com/xoctopus/sqlx/pkg/builder"
 	"github.com/xoctopus/sqlx/pkg/frag"
 	. "github.com/xoctopus/sqlx/pkg/frag/testutil"
+	"github.com/xoctopus/sqlx/pkg/helper"
 	"github.com/xoctopus/sqlx/pkg/types"
 	"github.com/xoctopus/sqlx/pkg/types/sqltime"
 	"github.com/xoctopus/sqlx/testdata"
@@ -37,7 +39,7 @@ func TestDialect_Hack(t *testing.T) {
 	Expect(t, d.DropTable(builder.T("t_table")), BeFragment("DROP TABLE IF EXISTS t_table;"))
 	Expect(t, d.TruncateTable(builder.T("t_table")), BeFragment("TRUNCATE TABLE t_table;"))
 
-	cIDDef := def.ParseColDef(typx.NewRType(reflect.TypeFor[types.ID]()), `db:",autoinc"`)
+	cIDDef := def.ParseColDef(typx.NewRType(reflect.TypeFor[types.ID]()), `db:",autoincr"`)
 	cIDDef.Comment = "PK ID"
 
 	tab := builder.T("demo")
@@ -78,9 +80,9 @@ func TestDialect_Hack(t *testing.T) {
 
 		q, _ = loggingdriver.DefaultInterpolate(q, named)
 		Expect(t, q, Equal(`CREATE TABLE IF NOT EXISTS demo (
-    f_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    f_id BIGINT NOT NULL AUTO_INCREMENT,
     f_name VARCHAR(255) NOT NULL DEFAULT '',
-    f_org_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    f_org_id BIGINT NOT NULL DEFAULT 0,
     f_bool TINYINT NOT NULL,
     f_tinyint TINYINT NOT NULL,
     f_tinyint_unsigned TINYINT UNSIGNED NOT NULL,
@@ -138,7 +140,7 @@ CREATE INDEX i_org_id ON demo (f_org_id) USING BTREE;`))
 		Expect(t, d.ModifyColumn(nextc, currc), BeFragment(""))
 
 		currc = tab.C("f_org_id")
-		nextc = builder.C("f_org_id", builder.WithColDefOf(types.ID(0), `db:",autoinc"`)).Of(tab)
+		nextc = builder.C("f_org_id", builder.WithColDefOf(types.ID(0), `db:",autoincr"`)).Of(tab)
 		Expect(t, d.ModifyColumn(nextc, currc), BeFragment(""))
 	})
 
@@ -248,4 +250,71 @@ func TestDialect_DBType(t *testing.T) {
 		}
 		Expect(t, frag.Stringify(d.DBType(cd)), Equal("DECIMAL(22,4) NOT NULL | []"))
 	})
+}
+
+type autoRandomRecord struct {
+	types.Random
+	Name string `db:"f_name,width=64"`
+}
+
+func (autoRandomRecord) TableName() string {
+	return "t_auto_random_demo"
+}
+
+func (autoRandomRecord) PrimaryKey() []string {
+	return []string{"ID"}
+}
+
+func TestDialect_AutoRandom_Hack(t *testing.T) {
+	hack.Check(t)
+
+	a := hack.NewAdaptor(t, "mysql://root@localhost:13306/test_autorand?interpolateParams=true")
+	d := a.Dialect()
+	ctx := hack.Context(t)
+
+	tab := builder.TFrom(&autoRandomRecord{})
+	DropTable(t, a, tab)
+	CreateTable(t, a, tab)
+	defer DropTable(t, a, tab)
+
+	// MySQL degrades autorand to AUTO_INCREMENT and skips ModifyColumn.
+	idCol := tab.C("f_id")
+	Expect(t, d.DBType(builder.GetColDef(idCol)), BeFragment("BIGINT NOT NULL AUTO_INCREMENT"))
+	plainCol := builder.C("f_id", builder.WithColDefOf(types.ID(0), `db:""`)).Of(tab)
+	Expect(t, d.ModifyColumn(idCol, plainCol), BeFragment(""))
+
+	// Insert via helper (auto-generated f_id is skipped) and read back generated IDs.
+	cols, vals := helper.CVsForInsertion(
+		autoRandomRecord{Name: "alice"},
+		autoRandomRecord{Name: "bob"},
+	)
+	_, err := a.Exec(ctx, builder.Insert().Into(tab).Values(cols, vals...))
+	Expect(t, err, Succeed())
+
+	var rows []autoRandomRecord
+	err = helper.QueryAndScan(
+		ctx, a,
+		builder.Select(builder.ColsIterOf(tab.Cols())).From(tab),
+		&rows,
+	)
+	Expect(t, err, Succeed())
+	Expect(t, len(rows), Equal(2))
+	Expect(t, rows[0].ID != 0, BeTrue())
+	Expect(t, rows[1].ID != 0, BeTrue())
+	Expect(t, rows[0].ID != rows[1].ID, BeTrue())
+
+	// Catalog scan matches code definition with zero migration diff.
+	catalog, err := a.Catalog(ctx)
+	Expect(t, err, Succeed())
+
+	scanned := catalog.T(tab.TableName())
+	Expect(t, scanned, NotBeNil[builder.Table]())
+
+	scannedIDDef := builder.GetColDef(scanned.C("f_id"))
+	Expect(t, scannedIDDef.AutoInc, BeTrue())
+	Expect(t, scannedIDDef.IsAutoGen(), BeTrue())
+	Expect(t, d.DBType(scannedIDDef), BeFragment("BIGINT NOT NULL AUTO_INCREMENT"))
+
+	actions := diff.Diff(ctx, d, scanned, tab)
+	Expect(t, actions.IsNil(), BeTrue())
 }

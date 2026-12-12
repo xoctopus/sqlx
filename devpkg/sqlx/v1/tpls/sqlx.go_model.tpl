@@ -80,7 +80,7 @@ func (t *t#T#) AssignmentFor(m *#T#, expects ...#builder.Col#) #builder.Assignme
 	rv := #reflect.ValueOf#(m).Elem()
 
 	for c := range cs.Cols() {
-		if !#builder.GetColDef#(c).AutoInc {
+		if !#builder.GetColDef#(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

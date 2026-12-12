@@ -79,10 +79,12 @@
 //
 // types.JSONArray and types.JSONObject marshal Go values to/from JSON columns.
 //
-// # Other
+// # Primary keys and identifiers
 //
-// AutoIncID is an embed for an auto-increment primary key (f_id).
-// ID is a generic unsigned identifier type.
+// ID is a signed 64-bit surrogate identifier that marshals as a decimal string
+// in JSON/OpenAPI to avoid frontend precision loss.
+// Serial is an embed for a monotonically increasing primary key (f_id,autoincr).
+// Random is an embed for an unordered, hotspot-avoiding primary key (f_id,autorand).
 //
 // Marker interfaces CreationMarker, ModificationMarker, DeletionMarker, and
 // SoftDeletion describe create / update / soft-delete behavior used by model

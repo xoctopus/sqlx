@@ -12,22 +12,11 @@ func (v *ArrayAsList[T]) DocOf(names ...string) ([]string, bool) {
 	return []string{"stores a typed slice as a comma-separated TEXT column."}, true
 }
 
-func (v *AutoIncID) DocOf(names ...string) ([]string, bool) {
-	if len(names) > 0 {
-		switch names[0] {
-		case "ID":
-			return []string{}, true
-		}
-		return []string{}, false
-	}
-	return []string{"is an auto-increment primary key field.", "Deprecated: use [Serial] instead. uint64 conflicts with database/sql's", "int64-centric Value model (see Serial)."}, true
-}
-
 func (v *ID) DocOf(names ...string) ([]string, bool) {
 	if len(names) > 0 {
 		return []string{}, false
 	}
-	return []string{"is a generic unsigned identifier."}, true
+	return []string{"is a signed 64-bit surrogate identifier for sqlx models.", "Design and trade-offs:", "1. Signed int64 instead of uint64:", "- SQL identity/surrogate integer types are signed in the SQL standard", "and major dialects (BIGINT / PostgreSQL BIGSERIAL / TiDB AUTO_RANDOM).", "- Go's database/sql treats integer driver.Value as int64 and", "sql.Result.LastInsertId returns int64. Passing a uint64 with the high", "bit set (value >= 1<<63) fails with", "\"uint64 values with high bit set are not supported\". Using int64 keeps", "insert args, scan targets, and LastInsertId in one representation.", "2. String representation in JSON and OpenAPI:", "- JavaScript Number is IEEE-754 double precision with a max safe integer", "of 2^53 - 1 (9007199254740991). 64-bit IDs—especially distributed or", "random IDs with high shard bits (such as TiDB AUTO_RANDOM)—routinely", "exceed this limit and lose precision on the frontend.", "- [ID.MarshalJSON] always encodes as a base-10 JSON string and", "[ID.OpenAPISchemaType] reports \"string\". [ID.UnmarshalJSON] accepts", "both quoted strings and raw JSON numbers (with null or \"\" as 0) for", "compatibility with existing callers.", "ref:", "- https://pkg.go.dev/database/sql/driver#Value", "- https://www.postgresql.org/docs/current/datatype-numeric.html", "- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER"}, true
 }
 
 func (v *Serial) DocOf(names ...string) ([]string, bool) {
@@ -38,7 +27,18 @@ func (v *Serial) DocOf(names ...string) ([]string, bool) {
 		}
 		return []string{}, false
 	}
-	return []string{"is an auto-increment primary key embed (column f_id).", "ID is int64 rather than uint64 for two reasons:", "1. SQL integer types used for identity columns are signed in the SQL", "standard and in common dialects (INTEGER / BIGINT; PostgreSQL SERIAL /", "BIGSERIAL map to signed integers). Unsigned 64-bit integers are not a", "portable auto-increment type across databases.", "2. database/sql treats integer driver.Value as int64. Passing a uint64 with", "the high bit set (value >= 1<<63) fails with", "\"uint64 values with high bit set are not supported\". Result.LastInsertId", "also returns int64. Using int64 keeps insert args, scan targets, and", "last-insert-id in one representation without conversion edge cases.", "ref:", "- https://pkg.go.dev/database/sql/driver#Value", "- https://www.postgresql.org/docs/current/datatype-numeric.html"}, true
+	return []string{"is a monotonically increasing database-generated primary key embed (column f_id).", "Design and trade-offs:", "- Dialect-agnostic logical intent: each adaptor translates `autoincr` to its", "native ordered auto-increment mechanism (MySQL/TiDB/Doris AUTO_INCREMENT,", "PostgreSQL BIGSERIAL/IDENTITY, SQLite AUTOINCREMENT).", "- Preserves monotonic ordering, which is convenient for single-node", "databases and ordered scans, but can create write hotspots on the trailing", "range/region in range-partitioned distributed databases. For hotspot-free", "distributed inserts, prefer [Random]."}, true
+}
+
+func (v *Random) DocOf(names ...string) ([]string, bool) {
+	if len(names) > 0 {
+		switch names[0] {
+		case "ID":
+			return []string{"随机主键"}, true
+		}
+		return []string{}, false
+	}
+	return []string{"is an unordered, hotspot-avoiding database-generated primary key embed (column f_id).", "Design and trade-offs:", "- Dialect-agnostic logical intent: expresses a database-generated, globally", "unique 64-bit integer primary key that explicitly gives up monotonic", "ordering so distributed databases can spread writes evenly across", "regions/ranges/splits (e.g., TiDB AUTO_RANDOM, CockroachDB unique_rowid /", "unordered_unique_rowid, Cloud Spanner bit-reversed positive sequences).", "- Single-node or hash-bucketed adaptors (MySQL, PostgreSQL, SQLite, Doris)", "have no range-tail write hotspot and degrade `autorand` to their native", "auto-increment attribute.", "- Trade-off: keeps a compact 8-byte BIGINT primary key without application-side", "ID generation, but values are NOT ordered by insertion time. Do not rely on", "`ORDER BY f_id` for recency; use a creation timestamp column or [ULID].", "ref:", "- https://docs.pingcap.com/tidb/stable/auto-random/", "- https://www.cockroachlabs.com/docs/stable/functions-and-operators#id-generation-functions", "- https://cloud.google.com/spanner/docs/primary-key-default-value#bit-reversed-positive-sequence"}, true
 }
 
 func (v *Bool) DocOf(names ...string) ([]string, bool) {
@@ -265,5 +265,5 @@ func (v *ULID) DocOf(names ...string) ([]string, bool) {
 		}
 		return []string{}, false
 	}
-	return []string{}, true
+	return []string{"is a 128-bit lexicographically sortable identifier for sqlx models.", "Storage: embeds github.com/oklog/ulid/v2.ULID; Scan and Value use 16-byte", "binary on the wire (strings and []byte scan as Crockford text or raw bytes).", "[ULID.DBType] selects the column type per driver (postgres/duckdb uuid, sqlite", "blob, otherwise binary); [ULID.DBFixedWidth] sets width 16 for binary columns.", "Presentation: [ULID.MarshalJSON] and [ULID.UnmarshalJSON] use unsigned decimal", "strings; [ULID.OpenAPISchemaType] is string. Text encoding remains Crockford", "Base32 on the embedded type."}, true
 }

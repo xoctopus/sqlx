@@ -19,7 +19,7 @@
 //
 //	tUser := T(
 //		"t_user",
-//		C("f_id", WithColDefOf(uint64(0), `,autoinc`)),
+//		C("f_id", WithColDefOf(uint64(0), `,autoincr`)),
 //		C("f_name", WithColDefOf("", `,width=128,default=''`)),
 //		C("f_org_id", WithColDefOf(uint64(0), ``)),
 //	)

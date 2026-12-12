@@ -30,7 +30,7 @@ func TestColumns(t *testing.T) {
 		builder.C(
 			"f_id",
 			builder.WithColFieldName("ID"),
-			builder.WithColDefOf(100, `,autoinc`),
+			builder.WithColDefOf(100, `,autoincr`),
 		),
 		builder.C(
 			"f_name",
@@ -209,7 +209,7 @@ func BenchmarkCols(b *testing.B) {
 	cols := builder.Columns()
 
 	(cols).(builder.ColsManager).AddCol(
-		builder.C("f_id", builder.WithColFieldName("ID"), builder.WithColDefOf(1, `,autoinc`)),
+		builder.C("f_id", builder.WithColFieldName("ID"), builder.WithColDefOf(1, `,autoincr`)),
 		builder.C("f_name", builder.WithColFieldName("Name"), builder.WithColDefOf(1, ``)),
 		builder.C("f_f1", builder.WithColFieldName("F1"), builder.WithColDefOf(1, ``)),
 		builder.C("f_f2", builder.WithColFieldName("F2"), builder.WithColDefOf(1, ``)),

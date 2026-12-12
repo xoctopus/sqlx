@@ -17,7 +17,7 @@ func TestTable(t *testing.T) {
 		colID = builder.C(
 			"f_id",
 			builder.WithColFieldName("ID"),
-			builder.WithColDefOf(uint64(0), ",autoinc"),
+			builder.WithColDefOf(uint64(0), ",autoincr"),
 		)
 		colName = builder.C(
 			"f_name",
@@ -36,7 +36,7 @@ func TestTable(t *testing.T) {
 		builder.C(
 			"f_id",
 			builder.WithColFieldName("ID"),
-			builder.WithColDefOf(uint64(0), ",autoinc"),
+			builder.WithColDefOf(uint64(0), ",autoincr"),
 		),
 		builder.C(
 			"f_user_id",

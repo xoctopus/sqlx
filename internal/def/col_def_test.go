@@ -20,7 +20,12 @@ func TestParseColDef(t *testing.T) {
 		{
 			name: "AutoInc",
 			def:  &def.ColumnDef{AutoInc: true},
-			tag:  reflect.StructTag(`db:",autoinc"`),
+			tag:  reflect.StructTag(`db:",autoincr"`),
+		},
+		{
+			name: "AutoRandom",
+			def:  &def.ColumnDef{AutoRandom: true},
+			tag:  reflect.StructTag(`db:",autorand"`),
 		},
 		{
 			name: "Null",

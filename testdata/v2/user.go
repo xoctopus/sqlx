@@ -15,7 +15,7 @@ import (
 // @model uidx=ui_name;RealName
 // @model idx=i_gender;Gender
 type User struct {
-	types.AutoIncID
+	types.Serial
 
 	testdata.RelUser
 	testdata.RelOrg

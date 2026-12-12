@@ -101,7 +101,7 @@ func demoCatalog() builder.Catalog {
 	id := builder.C(
 		"f_id",
 		builder.WithColFieldName("ID"),
-		builder.WithColDefOf(int64(0), ",autoinc"),
+		builder.WithColDefOf(int64(0), ",autoincr"),
 	)
 	tab := builder.T(
 		"t_demo",

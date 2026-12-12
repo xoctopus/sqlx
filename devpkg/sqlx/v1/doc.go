@@ -16,14 +16,14 @@
 //     (e.g., `// @model TableName=t_product`, `// @model Register=Catalog`,
 //     `// @model pk=ID`, `// @model uidx=...`, `// @model idx=...`).
 //  3. Map columns with `db` struct tags
-//     (e.g., `db:"name,width=128"`, `db:"f_id,autoinc"`).
+//     (e.g., `db:"name,width=128"`, `db:"f_id,autoincr"`).
 //  4. Soft relations use `// @model rel=<ModelType>.<Field>` on the related
 //     field comment (does not create foreign keys).
 //
 // Index fields are separated by `;`; options by `,`
 // (e.g., `// @model idx=i_name,BTREE;Name,NULLS,FIRST;DeletedAt`).
 //
-// Prefer composing reusable embeds such as `types.AutoIncID`, `Rel*`, `Meta`,
+// Prefer composing reusable embeds such as `types.Serial`, `types.Random`, `Rel*`, `Meta`,
 // `State`, and operation-time types from `pkg/types` / `pkg/types/sqlops`.
 // See `github.com/xoctopus/sqlx/example/models`.
 //
@@ -39,7 +39,7 @@
 //	// @model uidx=ui_product_id;ProductID;DeletedAt
 //	// @model idx=i_product_name;Name
 //	type Product struct {
-//		types.AutoIncID
+//		types.Serial
 //		RelProduct
 //		ProductMeta
 //		types.CreationModificationDeletionTime

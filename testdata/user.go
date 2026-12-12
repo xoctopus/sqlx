@@ -11,7 +11,7 @@ import "github.com/xoctopus/sqlx/pkg/types"
 // @model idx=i_nickname,BTREE;Nickname;DeletedAt
 // @model idx=i_age;Age
 type User struct {
-	types.AutoIncID
+	types.Serial
 
 	RelUser
 	RelOrg

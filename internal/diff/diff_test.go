@@ -30,7 +30,7 @@ func TestDiff_mysql(t *testing.T) {
 	t.Run("InitUserV1_1st", func(t *testing.T) {
 		actions := diff.Diff(cbg, d.Dialect(), nil, builder.TFrom(&testdata.User{}))
 		testx.Expect(t, actions, testutil.BeFragment(`CREATE TABLE IF NOT EXISTS t_user (
-	f_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+	f_id BIGINT NOT NULL AUTO_INCREMENT,
 	f_user_id BIGINT UNSIGNED NOT NULL,
 	f_org_id BIGINT UNSIGNED NOT NULL,
 	f_name VARCHAR(127) NOT NULL,
@@ -74,7 +74,7 @@ CREATE INDEX i_nickname ON t_user (f_nick_name,f_deleted_at);`,
 		// q, _ := frag.Collect(cbg, actions)
 		// t.Log(q)
 		testx.Expect(t, actions, testutil.BeFragment(`CREATE TABLE IF NOT EXISTS t_user (
-	f_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+	f_id BIGINT NOT NULL AUTO_INCREMENT,
 	f_user_id BIGINT UNSIGNED NOT NULL,
 	f_org_id BIGINT UNSIGNED NOT NULL,
 	f_real_name VARCHAR(255) NOT NULL DEFAULT '',

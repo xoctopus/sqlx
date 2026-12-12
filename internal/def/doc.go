@@ -10,7 +10,7 @@
 //
 // [ParseColDef] reads the `db` struct tag options into [ColumnDef]:
 //
-//   - null / autoinc / unsigned
+//   - null / autoincr / autorand / unsigned
 //   - width / precision
 //   - default (raw string, including quotes or SQL functions)
 //   - onupdate

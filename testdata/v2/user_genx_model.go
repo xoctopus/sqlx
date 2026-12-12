@@ -13,6 +13,7 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 	"github.com/xoctopus/sqlx/pkg/helper"
 	"github.com/xoctopus/sqlx/pkg/session"
+	"github.com/xoctopus/sqlx/pkg/types"
 	"github.com/xoctopus/sqlx/pkg/types/sqltime"
 	"github.com/xoctopus/sqlx/testdata"
 )
@@ -45,7 +46,7 @@ func init() {
 			UIUserID: m.MK("ui_user_id"),
 			UIName:   m.MK("ui_name"),
 		},
-		ID:        modeled.CT[User, uint64](m.C("ID")),
+		ID:        modeled.CT[User, types.ID](m.C("ID")),
 		UserID:    modeled.CT[User, testdata.UserID](m.C("UserID")),
 		OrgID:     modeled.CT[User, testdata.OrgID](m.C("OrgID")),
 		Name:      modeled.CT[User, string](m.C("Name")),
@@ -74,7 +75,8 @@ type tUser struct {
 	I      iUser
 	schema string
 
-	ID modeled.TCol[User, uint64]
+	// 自增主键
+	ID modeled.TCol[User, types.ID]
 	// 用户ID
 	UserID modeled.TCol[User, testdata.UserID]
 	// 组织ID
@@ -120,7 +122,7 @@ func (t *tUser) AssignmentFor(m *User, expects ...builder.Col) builder.Assignmen
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

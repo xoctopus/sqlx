@@ -15,7 +15,7 @@ import (
 )
 
 // CVsForInsertion builds insert columns and flattened values from models.
-// Auto-increment columns are skipped.
+// Auto-generated columns (autoincr, autorand) are skipped.
 func CVsForInsertion[M builder.Model](ms ...M) (builder.Cols, []any) {
 	if len(ms) == 0 {
 		return nil, nil
@@ -26,7 +26,7 @@ func CVsForInsertion[M builder.Model](ms ...M) (builder.Cols, []any) {
 
 	cols := make([]builder.Col, 0, len(fields))
 	for _, f := range fields {
-		if !f.Field.ColumnDef.AutoInc && f.Value.IsValid() {
+		if !f.Field.ColumnDef.IsAutoGen() && f.Value.IsValid() {
 			cols = append(cols, builder.C(f.Field.ColumnName))
 		}
 	}
@@ -35,7 +35,7 @@ func CVsForInsertion[M builder.Model](ms ...M) (builder.Cols, []any) {
 	for i := range ms {
 		fs := structs.TableFields(reflectx.IndirectNew(&ms[i]))
 		for _, f := range fs {
-			if !f.Field.ColumnDef.AutoInc && f.Value.IsValid() {
+			if !f.Field.ColumnDef.IsAutoGen() && f.Value.IsValid() {
 				vals = append(vals, f.Value.Interface())
 			}
 		}

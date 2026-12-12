@@ -88,7 +88,7 @@ func (t *tTableColumn) AssignmentFor(m *TableColumn, expects ...builder.Col) bui
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

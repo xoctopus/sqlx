@@ -18,12 +18,21 @@ import (
 )
 
 type M struct {
-	ID int    `db:"id,autoinc"`
+	ID int    `db:"id,autoincr"`
 	V  string `db:"v,width=32"`
 }
 
 func (M) TableName() string {
 	return "helper_test"
+}
+
+type MRandom struct {
+	ID int64  `db:"id,autorand"`
+	V  string `db:"v,width=32"`
+}
+
+func (MRandom) TableName() string {
+	return "helper_random_test"
 }
 
 func TestCVsForInsertion(t *testing.T) {
@@ -34,6 +43,13 @@ func TestCVsForInsertion(t *testing.T) {
 	)
 	Expect(t, cols.Len(), Equal(1))
 	Expect(t, vals, Equal([]any{"1", "2", "3"}))
+
+	cols, vals = helper.CVsForInsertion(
+		MRandom{ID: 1, V: "a"},
+		MRandom{ID: 2, V: "b"},
+	)
+	Expect(t, cols.Len(), Equal(1))
+	Expect(t, vals, Equal([]any{"a", "b"}))
 
 	cols, vals = helper.CVsForInsertion(
 		&M{ID: 1, V: "1"},

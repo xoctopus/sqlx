@@ -9,7 +9,7 @@ func (v *User) DocOf(names ...string) ([]string, bool) {
 	if len(names) > 0 {
 		switch names[0] {
 		}
-		if doc, ok := docx.Of(&v.AutoIncID, "", names...); ok {
+		if doc, ok := docx.Of(&v.Serial, "", names...); ok {
 			return doc, true
 		}
 

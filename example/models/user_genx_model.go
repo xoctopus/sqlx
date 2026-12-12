@@ -15,6 +15,7 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 	"github.com/xoctopus/sqlx/pkg/helper"
 	"github.com/xoctopus/sqlx/pkg/session"
+	"github.com/xoctopus/sqlx/pkg/types"
 	"github.com/xoctopus/sqlx/pkg/types/sqltime"
 )
 
@@ -45,7 +46,7 @@ func init() {
 			ICreatedAt: m.MK("i_created_at"),
 			UIUserID:   m.MK("ui_user_id"),
 		},
-		ID:        modeled.CT[User, int64](m.C("ID")),
+		ID:        modeled.CT[User, types.ID](m.C("ID")),
 		UserID:    modeled.CT[User, UserID](m.C("UserID")),
 		Username:  modeled.CT[User, string](m.C("Username")),
 		Email:     modeled.CT[User, string](m.C("Email")),
@@ -74,7 +75,7 @@ type tUser struct {
 	schema string
 
 	// 自增主键
-	ID     modeled.TCol[User, int64]
+	ID     modeled.TCol[User, types.ID]
 	UserID modeled.TCol[User, UserID]
 	// 用户名
 	Username modeled.TCol[User, string]
@@ -113,7 +114,7 @@ func (t *tUser) AssignmentFor(m *User, expects ...builder.Col) builder.Assignmen
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

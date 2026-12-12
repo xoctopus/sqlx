@@ -14,6 +14,7 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 	"github.com/xoctopus/sqlx/pkg/helper"
 	"github.com/xoctopus/sqlx/pkg/session"
+	"github.com/xoctopus/sqlx/pkg/types"
 	"github.com/xoctopus/sqlx/pkg/types/sqltime"
 )
 
@@ -42,7 +43,7 @@ func init() {
 			UIOrgID:      m.MK("ui_org_id"),
 			UIOrgManager: m.MK("ui_org_manager"),
 		},
-		ID:        modeled.CT[Org, uint64](m.C("ID")),
+		ID:        modeled.CT[Org, types.ID](m.C("ID")),
 		OrgID:     modeled.CT[Org, OrgID](m.C("OrgID")),
 		Name:      modeled.CT[Org, string](m.C("Name")),
 		Belonged:  modeled.CT[Org, UserID](m.C("Belonged")),
@@ -68,7 +69,8 @@ type tOrg struct {
 	I      iOrg
 	schema string
 
-	ID modeled.TCol[Org, uint64]
+	// 自增主键
+	ID modeled.TCol[Org, types.ID]
 	// 组织ID
 	OrgID modeled.TCol[Org, OrgID]
 	// 组织名称
@@ -106,7 +108,7 @@ func (t *tOrg) AssignmentFor(m *Org, expects ...builder.Col) builder.Assignment 
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

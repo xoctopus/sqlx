@@ -2,7 +2,7 @@
 //
 // [builder.TFrom], the genx model generator, [scanner.Scan], and helper
 // insert helpers all rely on this package to discover `db`-tagged fields,
-// including nested embeds such as AutoIncID / Rel* / Meta / State.
+// including nested embeds such as Serial / Random / Rel* / Meta / State.
 //
 // # FieldsFor
 //
@@ -15,7 +15,7 @@
 //   - skip unexported fields and `db:"-"`
 //   - expand anonymous (or same-named) struct embeds that are not driver.Valuer
 //   - column name from `db` tag name, else lowercased field name
-//   - parse column options into [Field.ColumnDef] (width, autoinc, ...)
+//   - parse column options into [Field.ColumnDef] (width, autoincr, autorand, ...)
 //   - keep json/name tags on [Field.NameTag]
 //
 // Each [Field] carries ColumnName, FieldName, Type, Loc (field index path),

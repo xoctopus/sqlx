@@ -41,7 +41,7 @@ func init() {
 			ICreatedAt:   m.MK("i_created_at"),
 			UIOrderID:    m.MK("ui_order_id"),
 		},
-		ID:          modeled.CT[OrderSnapshot, int64](m.C("ID")),
+		ID:          modeled.CT[OrderSnapshot, types.ID](m.C("ID")),
 		OrderID:     modeled.CT[OrderSnapshot, OrderID](m.C("OrderID")),
 		ProductID:   modeled.CT[OrderSnapshot, ProductID](m.C("ProductID")),
 		ProductSKU:  modeled.CT[OrderSnapshot, string](m.C("ProductSKU")),
@@ -69,7 +69,7 @@ type tOrderSnapshot struct {
 	schema string
 
 	// 自增主键
-	ID        modeled.TCol[OrderSnapshot, int64]
+	ID        modeled.TCol[OrderSnapshot, types.ID]
 	OrderID   modeled.TCol[OrderSnapshot, OrderID]
 	ProductID modeled.TCol[OrderSnapshot, ProductID]
 	// 产品SKU
@@ -107,7 +107,7 @@ func (t *tOrderSnapshot) AssignmentFor(m *OrderSnapshot, expects ...builder.Col)
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

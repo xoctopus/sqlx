@@ -19,15 +19,23 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 )
 
+// TiDBCompatible temporarily allows the mysql adaptor to accept TiDB connections
+// and registers "tidb" as a DSN scheme alias.
+// Set to false once a dedicated tidb adaptor exists so that connecting to a
+// TiDB server (even via mysql://) panics fast on Open.
+const TiDBCompatible = true
+
 func init() {
-	// HACK: temporarily treat TiDB as MySQL.
-	// TiDB speaks the MySQL wire protocol and is largely compatible with the
-	// mysql Dialect/Catalog, so register "tidb" as a DSN scheme alias instead
-	// of maintaining a separate adaptor. DriverName() remains "mysql" so type
-	// mapping and dialect behavior stay on the mysql path.
-	// TODO: remove once a dedicated tidb adaptor exists, or if TiDB-specific
-	// DDL/catalog differences need first-class handling.
-	aliases := []string{"tidb"}
+	var aliases []string
+	if TiDBCompatible {
+		// HACK: temporarily treat TiDB as MySQL.
+		// TiDB speaks the MySQL wire protocol and is largely compatible with the
+		// mysql Dialect/Catalog, so register "tidb" as a DSN scheme alias instead
+		// of maintaining a separate adaptor. DriverName() remains "mysql" so type
+		// mapping and dialect behavior stay on the mysql path.
+		// TODO: flip allowTiDB to false once a dedicated TiDB adaptor exists.
+		aliases = []string{"tidb"}
+	}
 	adaptor.Register(&mycli{aliases: aliases}, aliases...)
 }
 
@@ -103,6 +111,19 @@ func (d *mycli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error)
 			return d.Open(ctx, dsn)
 		}
 		return nil, err
+	}
+
+	if !TiDBCompatible {
+		var version string
+		if err = db.QueryRowContext(ctx, "SELECT VERSION()").Scan(&version); err != nil {
+			_ = db.Close()
+			return nil, err
+		}
+		must.BeTrueF(
+			!strings.Contains(strings.ToLower(version), "tidb"),
+			"TiDB server (%s) is not supported by mysql adaptor; use tidb adaptor instead",
+			version,
+		)
 	}
 
 	return &mycli{

@@ -49,7 +49,7 @@ func init() {
 			IUpdatedAt: m.MK("i_updated_at"),
 			UIOrderID:  m.MK("ui_order_id"),
 		},
-		ID:         modeled.CT[Order, int64](m.C("ID")),
+		ID:         modeled.CT[Order, types.ID](m.C("ID")),
 		UserID:     modeled.CT[Order, UserID](m.C("UserID")),
 		OrderID:    modeled.CT[Order, OrderID](m.C("OrderID")),
 		OrderNo:    modeled.CT[Order, string](m.C("OrderNo")),
@@ -80,7 +80,7 @@ type tOrder struct {
 	schema string
 
 	// 自增主键
-	ID      modeled.TCol[Order, int64]
+	ID      modeled.TCol[Order, types.ID]
 	UserID  modeled.TCol[Order, UserID]
 	OrderID modeled.TCol[Order, OrderID]
 	// 订单编号
@@ -122,7 +122,7 @@ func (t *tOrder) AssignmentFor(m *Order, expects ...builder.Col) builder.Assignm
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}

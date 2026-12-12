@@ -48,7 +48,7 @@ func init() {
 			IUpdatedAt:   m.MK("i_updated_at"),
 			UIProductID:  m.MK("ui_product_id"),
 		},
-		ID:          modeled.CT[Product, int64](m.C("ID")),
+		ID:          modeled.CT[Product, types.ID](m.C("ID")),
 		ProductID:   modeled.CT[Product, ProductID](m.C("ProductID")),
 		SKU:         modeled.CT[Product, string](m.C("SKU")),
 		Name:        modeled.CT[Product, string](m.C("Name")),
@@ -79,7 +79,7 @@ type tProduct struct {
 	schema string
 
 	// 自增主键
-	ID        modeled.TCol[Product, int64]
+	ID        modeled.TCol[Product, types.ID]
 	ProductID modeled.TCol[Product, ProductID]
 	// 库存标签
 	SKU modeled.TCol[Product, string]
@@ -122,7 +122,7 @@ func (t *tProduct) AssignmentFor(m *Product, expects ...builder.Col) builder.Ass
 	cols := make([]builder.Col, 0, cs.Len())
 	rv := reflect.ValueOf(m).Elem()
 	for c := range cs.Cols() {
-		if !builder.GetColDef(c).AutoInc {
+		if !builder.GetColDef(c).IsAutoGen() {
 			cols = append(cols, c)
 			vals = append(vals, rv.FieldByName(c.FieldName()).Interface())
 		}
