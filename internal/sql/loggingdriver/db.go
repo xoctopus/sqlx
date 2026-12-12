@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/xoctopus/logx"
+	"github.com/xoctopus/x/logx"
 )
 
 func Wrap(d driver.Driver, name string, opts ...DriverOptionApplier) driver.DriverContext {
