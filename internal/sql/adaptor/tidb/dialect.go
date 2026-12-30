@@ -274,7 +274,7 @@ func (d dialect) datatype(typ typx.Type, dd *builder.ColumnDef) {
 		case reflect.Float32:
 			dd.DataType = "FLOAT"
 		case reflect.Float64:
-			dd.DataType = "DOUBLE PRECISION"
+			dd.DataType = "DOUBLE"
 		case reflect.String:
 			if dd.Width != nil && *dd.Width != 0 {
 				dd.DataType = "VARCHAR"
@@ -339,31 +339,8 @@ func (d dialect) modifiers(dd builder.ColumnDef) (modifiers []string) {
 	if !dd.Null {
 		modifiers = append(modifiers, "NOT NULL")
 	}
-	if v := dd.Default; v != nil {
-		p := *v
-		needquoted := false
-		if _, ok := MustQuoteBases[dd.DataType]; ok {
-			needquoted = true
-			up := strings.ToUpper(p)
-			for _, k := range DefaultKeywords {
-				if strings.HasPrefix(up, k) {
-					needquoted = false
-					break
-				}
-			}
-			if needquoted && dd.DefineFrom != def.DefineFromCatalog {
-				needquoted = !strings.HasPrefix(p, "'")
-			}
-			if needquoted {
-				needquoted = !(strings.HasPrefix(p, "(") && strings.HasSuffix(p, ")"))
-			}
-		}
-		if needquoted {
-			p = "'" + strings.ReplaceAll(p, "'", "''") + "'"
-		}
-
-		modifiers = append(modifiers, "DEFAULT")
-		modifiers = append(modifiers, p)
+	if p, omit := adaptor.NormalizeDefault(dd); !omit {
+		modifiers = append(modifiers, "DEFAULT", p)
 	}
 	if v := dd.OnUpdate; v != nil {
 		modifiers = append(modifiers, "ON UPDATE "+*v)

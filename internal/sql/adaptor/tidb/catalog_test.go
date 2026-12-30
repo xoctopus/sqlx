@@ -126,6 +126,48 @@ func TestSchemaTableColumn_ToCol(t *testing.T) {
 			IsNullable:    "NO",
 		}).ToCol()
 		Expect(t, d.DBType(builder.GetColDef(cText)), testutil.BeFragment("TEXT NOT NULL"))
+
+		cDec10_2 := (&tidb.TSchemaTableColumn{
+			ColumnName:       "f_dec_10_2",
+			RawDataType:      "decimal",
+			DataType:         "decimal(10,2)",
+			NumericWidth:     new(uint64(10)),
+			NumericPrecision: new(uint64(2)),
+			DefaultValue:     new("0"),
+			IsNullable:       "NO",
+		}).ToCol()
+		Expect(t, d.DBType(builder.GetColDef(cDec10_2)), testutil.BeFragment("DECIMAL(10,2) NOT NULL DEFAULT 0.00"))
+
+		cDec20_0 := (&tidb.TSchemaTableColumn{
+			ColumnName:       "f_dec_20_0",
+			RawDataType:      "decimal",
+			DataType:         "decimal(20,0)",
+			NumericWidth:     new(uint64(20)),
+			NumericPrecision: new(uint64(0)),
+			DefaultValue:     new("0"),
+			IsNullable:       "NO",
+		}).ToCol()
+		Expect(t, d.DBType(builder.GetColDef(cDec20_0)), testutil.BeFragment("DECIMAL(20) NOT NULL DEFAULT 0"))
+
+		cMedium := (&tidb.TSchemaTableColumn{
+			ColumnName:   "f_med",
+			RawDataType:  "mediumint",
+			DataType:     "mediumint",
+			NumericWidth: new(uint64(7)),
+			DefaultValue: new("0"),
+			IsNullable:   "NO",
+		}).ToCol()
+		Expect(t, d.DBType(builder.GetColDef(cMedium)), testutil.BeFragment("MEDIUMINT NOT NULL DEFAULT 0"))
+
+		cBit8 := (&tidb.TSchemaTableColumn{
+			ColumnName:   "f_bit8",
+			RawDataType:  "bit",
+			DataType:     "bit(8)",
+			NumericWidth: new(uint64(8)),
+			DefaultValue: new("b'0'"),
+			IsNullable:   "NO",
+		}).ToCol()
+		Expect(t, d.DBType(builder.GetColDef(cBit8)), testutil.BeFragment("BIT(8) NOT NULL DEFAULT b'0'"))
 	})
 }
 

@@ -8,6 +8,10 @@
 
 * **tidb:** add dedicated tidb adaptor, dialect, and hack test setup
 
+### Fix
+
+* **adaptor:** invoke errWrapper on Exec/Query/Commit and wrap conflict errors
+
 
 <a name="v0.4.6"></a>
 ## [v0.4.6](https://github.com/xoctopus/sqlx/compare/v0.4.5...v0.4.6)

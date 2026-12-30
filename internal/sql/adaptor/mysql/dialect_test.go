@@ -96,10 +96,10 @@ func TestDialect_Hack(t *testing.T) {
     f_time DATETIME NOT NULL,
     f_desc TEXT NOT NULL DEFAULT (''),
     f_float FLOAT NOT NULL,
-    f_double DOUBLE PRECISION NOT NULL,
+    f_double DOUBLE NOT NULL,
     f_created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     f_updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    f_deleted_at DATETIME(3) NOT NULL DEFAULT '0001-01-01 00:00:00',
+    f_deleted_at DATETIME(3) NOT NULL DEFAULT '0001-01-01 00:00:00.000',
     PRIMARY KEY (f_id)
 );
 CREATE UNIQUE INDEX ui_name ON demo (f_name,f_deleted_at);
@@ -350,4 +350,75 @@ func TestDialect_ConflictError_Hack(t *testing.T) {
 	ue := mysql.UnwrapError(err)
 	Expect(t, any(ue), NotBeNil[any]())
 	Expect(t, ue.Number, Equal(uint16(1062)))
+}
+
+func TestDialect_NormalizeDiff_Hack(t *testing.T) {
+	hack.Check(t)
+
+	a := hack.NewAdaptor(t, "mysql://root@localhost:13306/test_norm?interpolateParams=true")
+	d := a.Dialect()
+	ctx := hack.Context(t)
+
+	colDef := func(dt string, w, p *uint64, defVal *string, null bool) builder.ColOption {
+		return builder.WithColDef(&def.ColumnDef{
+			DefineFrom: def.DefineFromUser,
+			DataType:   dt,
+			Width:      w,
+			Precision:  p,
+			Default:    defVal,
+			Null:       null,
+		})
+	}
+	u := func(v uint64) *uint64 { return &v }
+	s := func(v string) *string { return &v }
+
+	tab := builder.T("t_mysql_norm_diff")
+	tab.(builder.ColsManager).AddCol(
+		builder.C("f_id", builder.WithColDefOf(types.ID(0), `db:",autoincr"`)),
+		builder.C("f_dec_0", colDef("DECIMAL", u(22), u(4), s("0"), false)),
+		builder.C("f_dec_0_0", colDef("DECIMAL", u(22), u(4), s("0.0"), false)),
+		builder.C("f_dec_1_2", colDef("DECIMAL", u(22), u(4), s("1.2"), false)),
+		builder.C("f_dec_str", colDef("DECIMAL", u(22), u(4), s("'0'"), false)),
+		builder.C("f_dec_10_2", colDef("DECIMAL", u(10), u(2), s("0"), false)),
+		builder.C("f_dec_20_0", colDef("DECIMAL", u(20), u(0), s("0.0"), false)),
+		builder.C("f_dec_plain", colDef("DECIMAL", nil, nil, s("0.0"), false)),
+		builder.C("f_float_0_0", builder.WithColDefOf(float32(0), `db:",default=0.0"`)),
+		builder.C("f_float_1_20", builder.WithColDefOf(float32(0), `db:",default=1.20"`)),
+		builder.C("f_float_sci", builder.WithColDefOf(float32(0), `db:",default=1e3"`)),
+		builder.C("f_double_0_0", builder.WithColDefOf(float64(0), `db:",default=0.0"`)),
+		builder.C("f_double_sci", builder.WithColDefOf(float64(0), `db:",default=1e-7"`)),
+		builder.C("f_mediumint", colDef("MEDIUMINT", nil, nil, s("0"), false)),
+		builder.C("f_bool_false", builder.WithColDefOf(false, `db:",default=FALSE"`)),
+		builder.C("f_bool_true", builder.WithColDefOf(false, `db:",default=TRUE"`)),
+		builder.C("f_int_str", builder.WithColDefOf(0, `db:",default='0'"`)),
+		builder.C("f_bit1", colDef("BIT", u(1), nil, s("0"), false)),
+		builder.C("f_bit8", colDef("BIT", u(8), nil, s("0"), false)),
+		builder.C("f_char1", colDef("CHAR", u(1), nil, s("''"), false)),
+		builder.C("f_binary1", colDef("BINARY", u(1), nil, nil, true)),
+		builder.C("f_varchar_null_word", builder.WithColDefOf("", `db:",width=64,default='null'"`)),
+		builder.C("f_varchar_quote", builder.WithColDefOf("", `db:",width=64,default='a''b'"`)),
+		builder.C("f_varchar_nullable", builder.WithColDefOf("", `db:",width=64,null,default=NULL"`)),
+		builder.C("f_date", colDef("DATE", nil, nil, s("'2000-01-01'"), false)),
+		builder.C("f_time3", colDef("TIME", nil, u(3), s("'00:00:00'"), false)),
+		builder.C("f_dt3", colDef("DATETIME", nil, u(3), s("'0001-01-01 00:00:00'"), false)),
+	)
+	tab.(builder.KeysManager).AddKey(builder.PK(builder.ColsOf(tab.C("f_id"))))
+
+	DropTable(t, a, tab)
+	CreateTable(t, a, tab)
+	defer DropTable(t, a, tab)
+
+	catalog, err := a.Catalog(ctx)
+	Expect(t, err, Succeed())
+	scanned := catalog.T(tab.TableName())
+	Expect(t, scanned, NotBeNil[builder.Table]())
+
+	for c := range tab.Cols() {
+		s1 := frag.Stringify(d.DBType(builder.GetColDef(c)))
+		s2 := frag.Stringify(d.DBType(builder.GetColDef(scanned.C(c.Name()))))
+		Expect(t, s2, Equal(s1))
+	}
+
+	actions := diff.Diff(ctx, d, scanned, tab)
+	Expect(t, actions.IsNil(), BeTrue())
 }

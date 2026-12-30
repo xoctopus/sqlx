@@ -92,19 +92,13 @@ func (t *TSchemaTableColumn) ToCol() builder.Col {
 			d.Precision = t.DatetimePrecision
 		}
 	}
-	if _, ok := IntegerBases[d.DataType]; ok {
-		if t.NumericWidth != nil {
-			unsigned := *d.IsUnsigned
-			if !unsigned && *t.NumericWidth != IntegerBasesDefaultWidth[d.DataType] ||
-				unsigned && *t.NumericWidth != UnsignedIntegerBasesDefaultWidth[d.DataType] {
-				d.Width = t.NumericWidth
-			}
-		}
+	if d.DataType == "BIT" && t.NumericWidth != nil && *t.NumericWidth != 1 {
+		d.Width = t.NumericWidth
 	}
 	if _, ok := FloatBases[d.DataType]; ok {
 		if t.NumericPrecision != nil && t.NumericWidth != nil &&
-			FloatBasesDefaultWidth[d.DataType] != *t.NumericWidth &&
-			FloatBasesDefaultPrecision[d.DataType] != *t.NumericPrecision {
+			(FloatBasesDefaultWidth[d.DataType] != *t.NumericWidth ||
+				FloatBasesDefaultPrecision[d.DataType] != *t.NumericPrecision) {
 			d.Width = t.NumericWidth
 			d.Precision = t.NumericPrecision
 		}

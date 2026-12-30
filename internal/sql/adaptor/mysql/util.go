@@ -3,32 +3,6 @@ package mysql
 import "strings"
 
 var (
-	// MustQuoteBases are the bases that must be quoted.
-	MustQuoteBases = map[string]struct{}{
-		"CHAR":       {},
-		"VARCHAR":    {},
-		"TEXT":       {},
-		"TINYTEXT":   {},
-		"MEDIUMTEXT": {},
-		"LONGTEXT":   {},
-		"BINARY":     {},
-		"VARBINARY":  {},
-		"BLOB":       {},
-		"TINYBLOB":   {},
-		"MEDIUMBLOB": {},
-		"LONGBLOB":   {},
-		"DATETIME":   {},
-	}
-	DefaultKeywords = []string{
-		"CURRENT_TIMESTAMP",
-		"NOW",
-		"LOCALTIME",
-		"LOCALTIMESTAMP",
-		"UTC_TIMESTAMP",
-		"NULL",
-		"TRUE",
-		"FALSE",
-	}
 	// TextBases can describe width by `information_schema.COLUMNS.character_maximum_length`
 	TextBases = map[string]struct{}{
 		"CHAR":       {},
@@ -93,24 +67,6 @@ var (
 		"DATETIME":  0,
 		"TIMESTAMP": 0,
 	}
-	UnsignedIntegerBasesDefaultWidth = map[string]uint64{
-		"TINYINT":   4,
-		"SMALLINT":  6,
-		"MEDIUMINT": 9,
-		"INT":       11,
-		"INTEGER":   11,
-		"BIGINT":    20,
-		"BIT":       1,
-	}
-	IntegerBasesDefaultWidth = map[string]uint64{
-		"TINYINT":   3,
-		"SMALLINT":  5,
-		"MEDIUMINT": 8,
-		"INT":       10,
-		"INTEGER":   10,
-		"BIGINT":    20,
-		"BIT":       1,
-	}
 	FloatBasesDefaultWidth = map[string]uint64{
 		"DECIMAL": 10,
 		"NUMERIC": 10,
@@ -151,7 +107,7 @@ func DefaultWithWidth(t string, unsigned bool) (string, bool) {
 			return t + "(20)", true
 		}
 		return t + "(19)", true
-	case "BIT":
+	case "BIT", "CHAR", "BINARY":
 		return t + "(1)", true
 	case "TINYTEXT", "TINYBLOB":
 		return t + "(255)", true
