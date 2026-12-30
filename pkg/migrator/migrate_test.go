@@ -138,6 +138,7 @@ func TestMigrate(t *testing.T) {
 		Expect(t, q, ContainsSubString("DROP TABLE IF EXISTS sql_meta_table"))
 		Expect(t, q, ContainsSubString("DROP TABLE IF EXISTS sql_meta_table_column"))
 		Expect(t, q, ContainsSubString("DROP TABLE IF EXISTS sql_meta_enumeration"))
+		Expect(t, q, Not(ContainsSubString("INSERT INTO sql_meta_enumeration")))
 		Expect(t, a.txN, Equal(0))
 		Expect(t, a.execN, Equal(0))
 	})
@@ -177,6 +178,7 @@ func TestMigrate(t *testing.T) {
 		q, err := migrator.Migrate(dryRunCtx(), a, builder.NewCatalog())
 		Expect(t, err, Succeed())
 		Expect(t, q, ContainsSubString("sql_meta_table"))
+		Expect(t, q, Not(ContainsSubString("INSERT INTO")))
 		Expect(t, a.txN, Equal(0))
 	})
 }

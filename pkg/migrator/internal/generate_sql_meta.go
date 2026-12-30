@@ -49,6 +49,9 @@ func GenerateTableColumnDocuments(_ context.Context, a adaptor.Adaptor, cat buil
 			})
 		}
 	}
+	if len(tcs) == 0 {
+		return fragments
+	}
 	cols, vals := helper.CVsForInsertion(tcs...)
 
 	return append(fragments, frag.Compose("", builder.Insert().Into(t).Values(cols, vals...), frag.Query(";")))
@@ -81,6 +84,9 @@ func GenerateTableDocuments(_ context.Context, a adaptor.Adaptor, cat builder.Ca
 			}
 		}
 		tcs = append(tcs, v)
+	}
+	if len(tcs) == 0 {
+		return fragments
 	}
 	cols, vals := helper.CVsForInsertion(tcs...)
 
@@ -119,6 +125,9 @@ func GenerateTableEnumerationDocument(_ context.Context, a adaptor.Adaptor, cat 
 				}
 			}
 		}
+	}
+	if len(tcs) == 0 {
+		return fragments
 	}
 	cols, vals := helper.CVsForInsertion(tcs...)
 
