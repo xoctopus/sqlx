@@ -20,9 +20,10 @@ func Wrap(d driver.Driver, name string, opts ...DriverOptionApplier) driver.Driv
 }
 
 type connector struct {
-	d    driver.Driver
-	name string
-	dsn  string
+	d        driver.Driver
+	name     string
+	dsn      string
+	redacted string
 	options
 }
 
@@ -41,6 +42,7 @@ func (c *connector) OpenConnector(dsn string) (driver.Connector, error) {
 	}
 
 	dsn = u.String()
+	redacted := u.Redacted()
 	if c.DSNParser != nil {
 		dsn, err = c.DSNParser(dsn)
 		if err != nil {
@@ -49,10 +51,11 @@ func (c *connector) OpenConnector(dsn string) (driver.Connector, error) {
 	}
 
 	return &connector{
-		d:       c.d,
-		name:    name,
-		dsn:     dsn,
-		options: c.options,
+		d:        c.d,
+		name:     name,
+		dsn:      dsn,
+		redacted: redacted,
+		options:  c.options,
 	}, nil
 }
 
@@ -67,9 +70,17 @@ func (c *connector) Driver() driver.Driver {
 func (c *connector) Open(dsn string) (driver.Conn, error) {
 	conn, err := c.d.Open(dsn)
 	if err != nil {
-		if u, err2 := url.Parse(dsn); err2 == nil {
-			u.User = url.UserPassword(u.User.Username(), "--------")
-			return nil, fmt.Errorf("failed to open connection: %w. %s", err, u.String())
+		target := ""
+		if dsn == c.dsn {
+			target = c.redacted
+		}
+		if target == "" {
+			if u, err2 := url.Parse(dsn); err2 == nil && u.Opaque == "" && u.Host != "" {
+				target = u.Redacted()
+			}
+		}
+		if target != "" {
+			return nil, fmt.Errorf("failed to open connection: %w. %s", err, target)
 		}
 		return nil, fmt.Errorf("failed to open connection: %w", err)
 	}

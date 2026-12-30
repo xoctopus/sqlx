@@ -16,7 +16,6 @@ import (
 	"github.com/xoctopus/sqlx/internal/sql/loggingdriver"
 	"github.com/xoctopus/sqlx/pkg/builder"
 	sqlerr "github.com/xoctopus/sqlx/pkg/errors"
-	"github.com/xoctopus/sqlx/pkg/frag"
 )
 
 // TiDBCompatible controls whether the mysql adaptor accepts TiDB connections
@@ -54,21 +53,21 @@ func (d *mycli) Schema() string {
 	return d.schema
 }
 
-func (d *mycli) Connector() driver.DriverContext {
+func (d *mycli) Connector(dsn *url.URL) driver.DriverContext {
 	options := []loggingdriver.DriverOptionApplier{
 		loggingdriver.WithDsnParser(ParseDSN),
 		loggingdriver.WithErrorLeveler(ErrorLevel),
 	}
 
-	if v := d.dsn.Query().Get("interpolateParams"); len(v) == 0 || v == "false" {
+	if v := dsn.Query().Get("interpolateParams"); len(v) == 0 || v == "false" {
 		options = append(
 			options,
 			loggingdriver.WithInterpolator(loggingdriver.DefaultInterpolate),
 		)
 	}
 	name := d.DriverName()
-	if d.dsn != nil && d.dsn.Scheme != "" {
-		name = d.dsn.Scheme
+	if dsn != nil && dsn.Scheme != "" {
+		name = dsn.Scheme
 	}
 	return loggingdriver.Wrap(mysql.MySQLDriver{}, name, options...)
 }
@@ -76,16 +75,19 @@ func (d *mycli) Connector() driver.DriverContext {
 // Open returns mysql adaptor.Adaptor
 // dsn: mysql://[user[:password]@][addr]/database[?param1=value1&paramN=valueN]
 func (d *mycli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error) {
+	return d.open(ctx, dsn, true)
+}
+
+func (d *mycli) open(ctx context.Context, dsn *url.URL, allowCreate bool) (adaptor.Adaptor, error) {
 	scheme := dsn.Scheme
 	names := append(d.aliases, d.DriverName())
 	must.BeTrueF(
 		slices.Contains(names, scheme),
-		"invalid dsn schema, expect %v but got '%s'", names, dsn,
+		"invalid dsn schema, expect %v but got '%s'", names, dsn.Redacted(),
 	)
 	database := adaptor.DatabaseNameFromDSN(dsn)
-	d.dsn = dsn
 
-	conn, err := d.Connector().OpenConnector(d.dsn.String())
+	conn, err := d.Connector(dsn).OpenConnector(dsn.String())
 	if err != nil {
 		return nil, err
 	}
@@ -93,16 +95,12 @@ func (d *mycli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error)
 	db := sql.OpenDB(conn)
 
 	if err = db.PingContext(ctx); err != nil {
-		// always do closing if it needs creating database
-		defer func() {
-			println("closing: " + dsn.String())
-			_ = db.Close()
-		}()
-		if d.IsUnknownDatabaseError(err) {
+		_ = db.Close()
+		if allowCreate && database != "" && d.IsUnknownDatabaseError(err) {
 			if err = d.CreateDatabase(ctx, *dsn, database); err != nil {
 				return nil, err
 			}
-			return d.Open(ctx, dsn)
+			return d.open(ctx, dsn, false)
 		}
 		return nil, err
 	}
@@ -141,18 +139,15 @@ func (d *mycli) Catalog(ctx context.Context) (builder.Catalog, error) {
 }
 
 func (d *mycli) CreateDatabase(ctx context.Context, dsn url.URL, database string) error {
-	dsn.Path = "/mysql"
+	dsn.Path = "/"
 
-	a, err := d.Open(ctx, &dsn)
+	a, err := d.open(ctx, &dsn, false)
 	if err != nil {
 		return err
 	}
-	defer func() {
-		println("closing: " + dsn.String())
-		_ = a.Close()
-	}()
+	defer func() { _ = a.Close() }()
 
-	_, err = a.Exec(ctx, frag.Query("CREATE DATABASE ?", frag.Lit(database)))
+	_, err = a.Exec(ctx, d.CreateSchema(database))
 	return err
 }
 

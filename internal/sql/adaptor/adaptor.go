@@ -85,5 +85,5 @@ func Open(ctx context.Context, dsn string) (Adaptor, error) {
 			return adaptor.(Connector).Open(ctx, u)
 		}
 	}
-	return nil, fmt.Errorf("missing adaptor: %s", dsn)
+	return nil, fmt.Errorf("missing adaptor: %s", u.Redacted())
 }

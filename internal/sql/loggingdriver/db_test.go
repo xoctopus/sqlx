@@ -179,6 +179,38 @@ func TestOpenConnector(t *testing.T) {
 		Expect(t, err, ErrorContains("failed to open connection"))
 		Expect(t, err, ErrorContains("dial boom"))
 	})
+
+	t.Run("OpenErrorRedactsParsedDSN", func(t *testing.T) {
+		d := &stubDriver{openErr: fmt.Errorf("dial boom")}
+		dc := Wrap(d, "mysql", WithDsnParser(func(string) (string, error) {
+			return "user1:secret_pass@tcp(localhost:13306)/test", nil
+		}))
+		c, err := dc.OpenConnector("mysql://user1:secret_pass@localhost:13306/test")
+		Expect(t, err, Succeed())
+		_, err = c.Connect(discardCtx())
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("failed to open connection"))
+		Expect(t, err, ErrorContains("dial boom"))
+		Expect(t, err, ErrorContains("mysql://user1:xxxxx@localhost:13306/test"))
+		Expect(t, err, Not(ErrorContains("secret_pass")))
+	})
+
+	t.Run("OpenErrorDirectDriverDSN", func(t *testing.T) {
+		d := &stubDriver{openErr: fmt.Errorf("dial boom")}
+		dc := Wrap(d, "mysql")
+		c, err := dc.OpenConnector("mysql://u@h/db")
+		Expect(t, err, Succeed())
+
+		_, err = c.Driver().Open("user1:secret_pass@tcp(localhost:13306)/test")
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("failed to open connection"))
+		Expect(t, err, Not(ErrorContains("secret_pass")))
+
+		_, err = c.Driver().Open("mysql://user1:secret_pass@localhost:13306/test")
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("mysql://user1:xxxxx@localhost:13306/test"))
+		Expect(t, err, Not(ErrorContains("secret_pass")))
+	})
 }
 
 func TestConnection(t *testing.T) {

@@ -44,3 +44,9 @@ func TestDatabaseNameFromDSN(t *testing.T) {
 		Expect(t, DatabaseNameFromDSN(&url.URL{}), Equal(""))
 	})
 }
+
+func TestOpen_RedactsDSN(t *testing.T) {
+	_, err := Open(t.Context(), "invalid://user:secret_pass@localhost:13306/test")
+	Expect(t, err, ErrorContains("missing adaptor"))
+	Expect(t, err, Not(ErrorContains("secret_pass")))
+}

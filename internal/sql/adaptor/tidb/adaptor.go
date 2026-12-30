@@ -15,7 +15,6 @@ import (
 	"github.com/xoctopus/sqlx/internal/sql/loggingdriver"
 	"github.com/xoctopus/sqlx/pkg/builder"
 	sqlerr "github.com/xoctopus/sqlx/pkg/errors"
-	"github.com/xoctopus/sqlx/pkg/frag"
 )
 
 func init() {
@@ -69,9 +68,13 @@ func (d *ticli) Connector(dsn *url.URL) driver.DriverContext {
 // Open returns tidb adaptor.Adaptor.
 // dsn: tidb://[user[:password]@][addr]/database[?param1=value1&paramN=valueN]
 func (d *ticli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error) {
+	return d.open(ctx, dsn, true)
+}
+
+func (d *ticli) open(ctx context.Context, dsn *url.URL, allowCreate bool) (adaptor.Adaptor, error) {
 	must.BeTrueF(
 		dsn.Scheme == d.DriverName(),
-		"invalid dsn schema, expect %s but got '%s'", d.DriverName(), dsn,
+		"invalid dsn schema, expect %s but got '%s'", d.DriverName(), dsn.Redacted(),
 	)
 	database := adaptor.DatabaseNameFromDSN(dsn)
 
@@ -83,15 +86,12 @@ func (d *ticli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error)
 	db := sql.OpenDB(conn)
 
 	if err = db.PingContext(ctx); err != nil {
-		defer func() {
-			println("closing: " + dsn.String())
-			_ = db.Close()
-		}()
-		if d.IsUnknownDatabaseError(err) {
+		_ = db.Close()
+		if allowCreate && database != "" && d.IsUnknownDatabaseError(err) {
 			if err = d.CreateDatabase(ctx, *dsn, database); err != nil {
 				return nil, err
 			}
-			return d.Open(ctx, dsn)
+			return d.open(ctx, dsn, false)
 		}
 		return nil, err
 	}
@@ -127,18 +127,15 @@ func (d *ticli) Catalog(ctx context.Context) (builder.Catalog, error) {
 }
 
 func (d *ticli) CreateDatabase(ctx context.Context, dsn url.URL, database string) error {
-	dsn.Path = "/mysql"
+	dsn.Path = "/"
 
-	a, err := d.Open(ctx, &dsn)
+	a, err := d.open(ctx, &dsn, false)
 	if err != nil {
 		return err
 	}
-	defer func() {
-		println("closing: " + dsn.String())
-		_ = a.Close()
-	}()
+	defer func() { _ = a.Close() }()
 
-	_, err = a.Exec(ctx, frag.Query("CREATE DATABASE ?", frag.Lit(database)))
+	_, err = a.Exec(ctx, d.CreateSchema(database))
 	return err
 }
 

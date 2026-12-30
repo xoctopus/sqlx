@@ -14,6 +14,8 @@ func TestOpen_Hack(t *testing.T) {
 	t.Run("FailedToAuth", func(t *testing.T) {
 		err := hack.NewInvalidAdaptor(t, "mysql://user1:pass@localhost:13306/test")
 		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("xxxxx"))
+		Expect(t, err, Not(ErrorContains(":pass@")))
 		Expect(t, mysql.IsUnknownDatabaseError(err), BeFalse())
 
 		ue := mysql.UnwrapError(err)

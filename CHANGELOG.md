@@ -2,7 +2,11 @@
 <a name="HEAD"></a>
 ## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.8...HEAD)
 
-> 0001-01-01
+> 2026-12-30
+
+### Fix
+
+* **builder:** handle empty In/NotIn and guard empty Where on Update/Delete
 
 
 <a name="v0.4.8"></a>

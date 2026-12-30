@@ -17,12 +17,15 @@ import (
 func TestOpen_InvalidScheme(t *testing.T) {
 	_, err := adaptor.Open(context.Background(), "invalid://user1:pass@localhost:14000/test")
 	Expect(t, err, ErrorContains("missing adaptor"))
+	Expect(t, err, Not(ErrorContains("pass")))
 }
 
 func TestOpen_Hack(t *testing.T) {
 	t.Run("FailedToAuth", func(t *testing.T) {
 		err := hack.NewInvalidAdaptor(t, "tidb://user1:pass@localhost:14000/test")
 		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("xxxxx"))
+		Expect(t, err, Not(ErrorContains(":pass@")))
 		Expect(t, tidb.IsUnknownDatabaseError(err), BeFalse())
 
 		ue := tidb.UnwrapError(err)
