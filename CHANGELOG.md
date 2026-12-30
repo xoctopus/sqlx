@@ -2,7 +2,11 @@
 <a name="HEAD"></a>
 ## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.6...HEAD)
 
-> 0001-01-01
+> 2026-12-30
+
+### Feat
+
+* **tidb:** add dedicated tidb adaptor, dialect, and hack test setup
 
 
 <a name="v0.4.6"></a>

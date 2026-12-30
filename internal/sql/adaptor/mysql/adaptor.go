@@ -126,7 +126,7 @@ func (d *mycli) Open(ctx context.Context, dsn *url.URL) (adaptor.Adaptor, error)
 	return &mycli{
 		DB: adaptor.Wrap(db, func(err error) error {
 			if d.IsConflictError(err) {
-				return codex.Errorf(sqlerr.CONFLICT, "%v", err)
+				return codex.Wrap(sqlerr.CONFLICT, err)
 			}
 			return err
 		}),

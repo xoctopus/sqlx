@@ -10,21 +10,25 @@ import (
 	"github.com/xoctopus/sqlx/pkg/frag"
 )
 
-// Wrap adapts *sql.DB to DB. ew is reserved for error wrapping.
+// Wrap adapts *sql.DB to DB. If ew is non-nil, it wraps non-nil errors returned
+// by Exec, Query, and Tx commit.
 func Wrap(d *sql.DB, ew func(error) error) DB {
-	_db := &db{
-		DB:  d,
-		err: func(err error) error { return err },
+	return &db{
+		DB: d,
+		ew: ew,
 	}
-	if ew != nil {
-		_db.err = ew
-	}
-	return _db
 }
 
 type db struct {
 	*sql.DB
-	err func(error) error
+	ew func(error) error
+}
+
+func (d *db) wrapErr(err error) error {
+	if err == nil || d.ew == nil {
+		return err
+	}
+	return d.ew(err)
 }
 
 func (d *db) D() *sql.DB {
@@ -41,14 +45,14 @@ func (d *db) Exec(ctx context.Context, f frag.Fragment) (sql.Result, error) {
 	if exec := ExecutorFrom(ctx); exec != nil {
 		result, err := exec.ExecContext(ctx, q, args...)
 		if err != nil {
-			return nil, err
+			return nil, d.wrapErr(err)
 		}
 		return result, nil
 	}
 
 	result, err := d.ExecContext(ctx, q, args...)
 	if err != nil {
-		return nil, err
+		return nil, d.wrapErr(err)
 	}
 	return result, nil
 }
@@ -63,14 +67,14 @@ func (d *db) Query(ctx context.Context, f frag.Fragment) (*sql.Rows, error) {
 	if exec := ExecutorFrom(ctx); exec != nil {
 		result, err := exec.QueryContext(ctx, q, args...)
 		if err != nil {
-			return nil, err
+			return nil, d.wrapErr(err)
 		}
 		return result, nil
 	}
 
 	result, err := d.QueryContext(ctx, q, args...)
 	if err != nil {
-		return nil, err
+		return nil, d.wrapErr(err)
 	}
 	return result, nil
 }
@@ -124,7 +128,7 @@ func (d *db) Tx(ctx context.Context, f func(context.Context) error) (err error) 
 					err = errors.Join(err, rollback)
 				}
 			} else {
-				err = tx.Commit()
+				err = d.wrapErr(tx.Commit())
 			}
 		}
 	}()

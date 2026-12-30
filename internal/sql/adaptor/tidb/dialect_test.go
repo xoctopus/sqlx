@@ -21,6 +21,7 @@ import (
 	"github.com/xoctopus/sqlx/internal/sql/adaptor/tidb"
 	"github.com/xoctopus/sqlx/internal/sql/loggingdriver"
 	"github.com/xoctopus/sqlx/pkg/builder"
+	sqlerr "github.com/xoctopus/sqlx/pkg/errors"
 	"github.com/xoctopus/sqlx/pkg/frag"
 	. "github.com/xoctopus/sqlx/pkg/frag/testutil"
 	"github.com/xoctopus/sqlx/pkg/helper"
@@ -544,6 +545,7 @@ func TestDialect_ConflictError_Hack(t *testing.T) {
 
 	_, err = a.Exec(ctx, frag.Query("INSERT INTO t_tidb_conflict (f_code) VALUES ('dup')"))
 	Expect(t, err, Failed())
+	Expect(t, sqlerr.IsErrConflict(err), BeTrue())
 	Expect(t, a.Dialect().IsConflictError(err), BeTrue())
 	Expect(t, tidb.ErrorLevel(err), Equal(0))
 	ue := tidb.UnwrapError(err)

@@ -13,12 +13,13 @@ import (
 )
 
 type recordingExecutor struct {
-	execN   int
-	queryN  int
-	lastQ   string
-	lastA   []any
-	execErr error
-	rows    *sql.Rows
+	execN    int
+	queryN   int
+	lastQ    string
+	lastA    []any
+	execErr  error
+	queryErr error
+	rows     *sql.Rows
 }
 
 func (e *recordingExecutor) ExecContext(_ context.Context, query string, args ...any) (sql.Result, error) {
@@ -35,6 +36,9 @@ func (e *recordingExecutor) QueryContext(_ context.Context, query string, args .
 	e.queryN++
 	e.lastQ = query
 	e.lastA = args
+	if e.queryErr != nil {
+		return nil, e.queryErr
+	}
 	return e.rows, nil
 }
 
@@ -203,6 +207,99 @@ func TestDBTx(t *testing.T) {
 				panic("raw panic")
 			})
 		}, ErrorContains("raw panic"))
+		Expect(t, mock.ExpectationsWereMet(), Succeed())
+	})
+}
+
+func TestDBErrWrapper(t *testing.T) {
+	sqlDB, mock, err := sqlmock.New()
+	Expect(t, err, Succeed())
+	t.Cleanup(func() {
+		mock.ExpectClose()
+		_ = sqlDB.Close()
+	})
+
+	wrappedN := 0
+	d := Wrap(sqlDB, func(err error) error {
+		wrappedN++
+		return fmt.Errorf("wrapped: %w", err)
+	})
+
+	t.Run("NotCalledOnSuccess", func(t *testing.T) {
+		wrappedN = 0
+		mock.ExpectExec("INSERT INTO t").WillReturnResult(sqlmock.NewResult(1, 1))
+		_, err := d.Exec(context.Background(), frag.Query("INSERT INTO t VALUES (1)"))
+		Expect(t, err, Succeed())
+
+		mock.ExpectQuery("SELECT id FROM t").WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(1))
+		rows, err := d.Query(context.Background(), frag.Query("SELECT id FROM t"))
+		Expect(t, err, Succeed())
+		_ = rows.Close()
+
+		mock.ExpectBegin()
+		mock.ExpectCommit()
+		err = d.Tx(context.Background(), func(context.Context) error { return nil })
+		Expect(t, err, Succeed())
+
+		Expect(t, wrappedN, Equal(0))
+		Expect(t, mock.ExpectationsWereMet(), Succeed())
+	})
+
+	t.Run("ExecViaDB", func(t *testing.T) {
+		wrappedN = 0
+		mock.ExpectExec("INSERT INTO t").WillReturnError(fmt.Errorf("db exec fail"))
+		_, err := d.Exec(context.Background(), frag.Query("INSERT INTO t VALUES (1)"))
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("wrapped: db exec fail"))
+		Expect(t, wrappedN, Equal(1))
+		Expect(t, mock.ExpectationsWereMet(), Succeed())
+	})
+
+	t.Run("ExecViaExecutor", func(t *testing.T) {
+		wrappedN = 0
+		ctx := WithExecutor(context.Background(), &recordingExecutor{execErr: fmt.Errorf("exec fail")})
+		_, err := d.Exec(ctx, frag.Query("DELETE FROM t"))
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("wrapped: exec fail"))
+		Expect(t, wrappedN, Equal(1))
+	})
+
+	t.Run("QueryViaDB", func(t *testing.T) {
+		wrappedN = 0
+		mock.ExpectQuery("SELECT id FROM t").WillReturnError(fmt.Errorf("db query fail"))
+		_, err := d.Query(context.Background(), frag.Query("SELECT id FROM t"))
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("wrapped: db query fail"))
+		Expect(t, wrappedN, Equal(1))
+		Expect(t, mock.ExpectationsWereMet(), Succeed())
+	})
+
+	t.Run("QueryViaExecutor", func(t *testing.T) {
+		wrappedN = 0
+		ctx := WithExecutor(context.Background(), &recordingExecutor{queryErr: fmt.Errorf("query fail")})
+		_, err := d.Query(ctx, frag.Query("SELECT 1"))
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("wrapped: query fail"))
+		Expect(t, wrappedN, Equal(1))
+	})
+
+	t.Run("TxCommitError", func(t *testing.T) {
+		wrappedN = 0
+		mock.ExpectBegin()
+		mock.ExpectCommit().WillReturnError(fmt.Errorf("commit fail"))
+		err := d.Tx(context.Background(), func(context.Context) error { return nil })
+		Expect(t, err, Failed())
+		Expect(t, err, ErrorContains("wrapped: commit fail"))
+		Expect(t, wrappedN, Equal(1))
+		Expect(t, mock.ExpectationsWereMet(), Succeed())
+	})
+
+	t.Run("NilWrapperPassesThrough", func(t *testing.T) {
+		dNil := Wrap(sqlDB, nil)
+		mock.ExpectExec("INSERT INTO t").WillReturnError(fmt.Errorf("raw fail"))
+		_, err := dNil.Exec(context.Background(), frag.Query("INSERT INTO t VALUES (1)"))
+		Expect(t, err, Failed())
+		Expect(t, err.Error(), Equal("raw fail"))
 		Expect(t, mock.ExpectationsWereMet(), Succeed())
 	})
 }

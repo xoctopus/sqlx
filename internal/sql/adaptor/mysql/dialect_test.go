@@ -21,6 +21,7 @@ import (
 	"github.com/xoctopus/sqlx/internal/sql/adaptor/mysql"
 	"github.com/xoctopus/sqlx/internal/sql/loggingdriver"
 	"github.com/xoctopus/sqlx/pkg/builder"
+	sqlerr "github.com/xoctopus/sqlx/pkg/errors"
 	"github.com/xoctopus/sqlx/pkg/frag"
 	. "github.com/xoctopus/sqlx/pkg/frag/testutil"
 	"github.com/xoctopus/sqlx/pkg/helper"
@@ -317,4 +318,36 @@ func TestDialect_AutoRandom_Hack(t *testing.T) {
 
 	actions := diff.Diff(ctx, d, scanned, tab)
 	Expect(t, actions.IsNil(), BeTrue())
+}
+
+func TestDialect_ConflictError_Hack(t *testing.T) {
+	hack.Check(t)
+
+	a := hack.NewAdaptor(t, "mysql://root@localhost:13306/test_conflict?interpolateParams=true")
+	ctx := hack.Context(t)
+
+	tab := builder.T("t_mysql_conflict")
+	tab.(builder.ColsManager).AddCol(
+		builder.C("f_id", builder.WithColDefOf(types.ID(0), `db:",autoincr"`)),
+		builder.C("f_code", builder.WithColDefOf("", `db:",width=64"`)),
+	)
+	tab.(builder.KeysManager).AddKey(
+		builder.PK(builder.ColsOf(tab.C("f_id"))),
+		builder.UK("ui_code", builder.ColsOf(tab.C("f_code"))),
+	)
+
+	DropTable(t, a, tab)
+	CreateTable(t, a, tab)
+	defer DropTable(t, a, tab)
+
+	_, err := a.Exec(ctx, frag.Query("INSERT INTO t_mysql_conflict (f_code) VALUES ('dup')"))
+	Expect(t, err, Succeed())
+
+	_, err = a.Exec(ctx, frag.Query("INSERT INTO t_mysql_conflict (f_code) VALUES ('dup')"))
+	Expect(t, err, Failed())
+	Expect(t, sqlerr.IsErrConflict(err), BeTrue())
+	Expect(t, a.Dialect().IsConflictError(err), BeTrue())
+	ue := mysql.UnwrapError(err)
+	Expect(t, any(ue), NotBeNil[any]())
+	Expect(t, ue.Number, Equal(uint16(1062)))
 }
