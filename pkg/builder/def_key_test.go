@@ -63,4 +63,15 @@ func TestKeys(t *testing.T) {
 		k = builder.Key(nil)
 		Expect(t, builder.GetKeyTable(k), Equal[builder.Table](nil))
 	})
+
+	t.Run("ColsOrder", func(t *testing.T) {
+		tabOrder := builder.T(
+			"t_order",
+			cID, cName, cOrg, cDeletedAt,
+			builder.PK(builder.ColsOf(cOrg, cID)),
+			builder.K("i_rev", builder.ColsOf(tab.C("DeletedAt"), tab.C("f_org"))),
+		)
+		Expect[Fragment](t, builder.ColsIterOf(tabOrder.K("i_rev").Cols()), BeFragment("f_deleted_at,f_org"))
+		Expect[Fragment](t, builder.ColsIterOf(tabOrder.K("primary").Cols()), BeFragment("f_org,f_id"))
+	})
 }

@@ -6,6 +6,7 @@
 
 ### Fix
 
+* **adaptor:** redact DSN credentials and harden auto-create database
 * **builder:** handle empty In/NotIn and guard empty Where on Update/Delete
 
 

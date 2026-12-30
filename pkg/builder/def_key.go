@@ -219,12 +219,8 @@ func (k *key) Cols() iter.Seq[Col] {
 		if k.table == nil {
 			return
 		}
-		names := map[string]bool{}
 		for _, opt := range k.options {
-			names[opt.Name] = true
-		}
-		for c := range k.table.Cols() {
-			if names[c.FieldName()] || names[c.Name()] {
+			if c := k.table.C(opt.Name); c != nil {
 				if !yield(c) {
 					return
 				}

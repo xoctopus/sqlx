@@ -122,8 +122,9 @@ func Diff(ctx context.Context, d adaptor.Dialect, curr, next builder.Table) frag
 			if !strings.EqualFold(typCurr, typNext) {
 				dd.columns[name] = ACT_MODIFY_COL
 				dd.do(ACT_MODIFY_COL, name, d.ModifyColumn(nextc, currc))
+			} else {
+				dd.columns[name] = ACT_KEEP_COL
 			}
-			dd.columns[name] = ACT_KEEP_COL
 			continue
 		}
 	}
@@ -155,50 +156,36 @@ func Diff(ctx context.Context, d adaptor.Dialect, curr, next builder.Table) frag
 	for nextk := range next.Keys() {
 		name := nextk.Name()
 		if nextk.IsPrimary() {
-			if currk := curr.K(nextk.Name()); currk == nil {
-				dd.do(ACT_CREATE_IDX, nextk.Name(), d.AddIndex(nextk))
+			if currk := curr.K(name); currk == nil {
+				dd.do(ACT_CREATE_IDX, name, d.AddIndex(nextk))
 			}
 			// won't modify primary key
 			continue
 		}
 
-		for c := range nextk.Cols() {
-			if act, ok := dd.columns[c.Name()]; ok && act == ACT_MODIFY_COL {
-				// reindex when column modified
-				dd.do(ACT_DROP_IDX, nextk.Name(), d.DropIndex(nextk))
-				dd.do(ACT_CREATE_IDX, nextk.Name(), d.AddIndex(nextk))
-			}
+		currk := curr.K(name)
+		if currk == nil {
+			dd.do(ACT_CREATE_IDX, name, d.AddIndex(nextk))
+			continue
 		}
 
-		if currk := curr.K(name); currk == nil {
-			dd.do(ACT_CREATE_IDX, nextk.Name(), d.AddIndex(nextk))
-		} else {
-			if !nextk.IsPrimary() {
-				nextkdef, _ := frag.Collect(
-					context.Background(), builder.ColsIterOf(
-						slices.Values(slices.SortedFunc(
-							nextk.Cols(),
-							func(c1, c2 builder.Col) int {
-								return cmp.Compare(c1.Name(), c2.Name())
-							},
-						)),
-					),
-				)
-				currkdef, _ := frag.Collect(
-					context.Background(), builder.ColsIterOf(
-						slices.Values(slices.SortedFunc(
-							currk.Cols(),
-							func(c1, c2 builder.Col) int {
-								return cmp.Compare(c1.Name(), c2.Name())
-							},
-						)),
-					),
-				)
-				if !strings.EqualFold(nextkdef, currkdef) {
-					dd.do(ACT_DROP_IDX, nextk.Name(), d.DropIndex(nextk))
-					dd.do(ACT_CREATE_IDX, nextk.Name(), d.AddIndex(nextk))
+		needReindex := nextk.IsUnique() != currk.IsUnique()
+		if !needReindex {
+			nextkdef, _ := frag.Collect(context.Background(), builder.ColsIterOf(nextk.Cols()))
+			currkdef, _ := frag.Collect(context.Background(), builder.ColsIterOf(currk.Cols()))
+			needReindex = !strings.EqualFold(nextkdef, currkdef)
+		}
+		if !needReindex {
+			for c := range nextk.Cols() {
+				if act, ok := dd.columns[c.Name()]; ok && act == ACT_MODIFY_COL {
+					needReindex = true
+					break
 				}
 			}
+		}
+		if needReindex {
+			dd.do(ACT_DROP_IDX, name, d.DropIndex(nextk))
+			dd.do(ACT_CREATE_IDX, name, d.AddIndex(nextk))
 		}
 	}
 
