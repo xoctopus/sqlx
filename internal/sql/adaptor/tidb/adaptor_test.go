@@ -88,3 +88,31 @@ func TestOpen_Hack(t *testing.T) {
 		Expect(t, fmt.Sprint(recovered), ContainsSubString("TiDB server"))
 	})
 }
+
+func TestClientFoundRows_Hack(t *testing.T) {
+	a := hack.NewAdaptor(t, "tidb://root@localhost:14000/test?clientFoundRows=false&interpolateParams=false")
+	ctx := hack.Context(t)
+
+	_, err := a.Exec(ctx, frag.Query("DROP TABLE IF EXISTS t_tidb_found_rows;"))
+	Expect(t, err, Succeed())
+	_, err = a.Exec(ctx, frag.Query("CREATE TABLE t_tidb_found_rows (f_id BIGINT PRIMARY KEY, f_name VARCHAR(64) NOT NULL);"))
+	Expect(t, err, Succeed())
+	t.Cleanup(func() {
+		_, _ = a.Exec(ctx, frag.Query("DROP TABLE IF EXISTS t_tidb_found_rows;"))
+	})
+
+	_, err = a.Exec(ctx, frag.Query("INSERT INTO t_tidb_found_rows (f_id, f_name) VALUES (?, ?);", 1, "alice"))
+	Expect(t, err, Succeed())
+
+	res, err := a.Exec(ctx, frag.Query("UPDATE t_tidb_found_rows SET f_name = ? WHERE f_id = ?;", "alice", 1))
+	Expect(t, err, Succeed())
+	affected, err := res.RowsAffected()
+	Expect(t, err, Succeed())
+	Expect(t, affected, Equal(int64(1)))
+
+	res, err = a.Exec(ctx, frag.Query("UPDATE t_tidb_found_rows SET f_name = ? WHERE f_id = ?;", "bob", 999))
+	Expect(t, err, Succeed())
+	affected, err = res.RowsAffected()
+	Expect(t, err, Succeed())
+	Expect(t, affected, Equal(int64(0)))
+}

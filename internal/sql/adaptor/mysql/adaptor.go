@@ -58,13 +58,6 @@ func (d *mycli) Connector(dsn *url.URL) driver.DriverContext {
 		loggingdriver.WithDsnParser(ParseDSN),
 		loggingdriver.WithErrorLeveler(ErrorLevel),
 	}
-
-	if v := dsn.Query().Get("interpolateParams"); len(v) == 0 || v == "false" {
-		options = append(
-			options,
-			loggingdriver.WithInterpolator(loggingdriver.DefaultInterpolate),
-		)
-	}
 	name := d.DriverName()
 	if dsn != nil && dsn.Scheme != "" {
 		name = dsn.Scheme
@@ -164,8 +157,13 @@ func ParseDSN(dsn string) (string, error) {
 	conf.Net = "tcp"
 	conf.Addr = u.Host
 	conf.DBName = strings.TrimPrefix(u.Path, "/")
+	conf.ClientFoundRows = true
+	conf.InterpolateParams = true
 	conf.Params = make(map[string]string)
 	for k, vs := range u.Query() {
+		if strings.EqualFold(k, "clientFoundRows") || strings.EqualFold(k, "interpolateParams") {
+			continue
+		}
 		conf.Params[k] = vs[0]
 	}
 	return conf.FormatDSN(), nil

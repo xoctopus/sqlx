@@ -8,6 +8,7 @@
 
 * **adaptor:** redact DSN credentials and harden auto-create database
 * **builder:** handle empty In/NotIn and guard empty Where on Update/Delete
+* **diff:** preserve index column order and detect uniqueness/column changes
 
 
 <a name="v0.4.8"></a>

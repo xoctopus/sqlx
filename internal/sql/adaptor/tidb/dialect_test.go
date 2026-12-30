@@ -230,15 +230,19 @@ func TestParseDSN(t *testing.T) {
 	t.Run("WithPasswordAndParams", func(t *testing.T) {
 		got, err := tidb.ParseDSN("tidb://root:secret@localhost:14000/app?parseTime=true&interpolateParams=true")
 		Expect(t, err, Succeed())
-		Expect(t, got, ContainsSubString("root:secret@tcp(localhost:14000)/app"))
-		Expect(t, got, ContainsSubString("parseTime=true"))
-		Expect(t, got, ContainsSubString("interpolateParams=true"))
+		Expect(t, got, Equal("root:secret@tcp(localhost:14000)/app?clientFoundRows=true&interpolateParams=true&parseTime=true"))
 	})
 
 	t.Run("EmptyPassword", func(t *testing.T) {
 		got, err := tidb.ParseDSN("tidb://root@localhost:14000/test")
 		Expect(t, err, Succeed())
-		Expect(t, got, Equal("root@tcp(localhost:14000)/test"))
+		Expect(t, got, Equal("root@tcp(localhost:14000)/test?clientFoundRows=true&interpolateParams=true"))
+	})
+
+	t.Run("ForcesDriverInvariants", func(t *testing.T) {
+		got, err := tidb.ParseDSN("tidb://root@localhost:14000/test?ClientFoundRows=false&InterpolateParams=false")
+		Expect(t, err, Succeed())
+		Expect(t, got, Equal("root@tcp(localhost:14000)/test?clientFoundRows=true&interpolateParams=true"))
 	})
 
 	t.Run("InvalidURL", func(t *testing.T) {
