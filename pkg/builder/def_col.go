@@ -367,21 +367,21 @@ func NeqCol[T comparable](v TCol[T]) ColValuer[T] {
 	}
 }
 
-// In builds `column IN (...)`. Empty values yield nil.
+// In builds `column IN (...)`. Empty values yield [False] (`1 = 0`).
 func In[T any](vs ...T) ColValuer[T] {
 	return func(c Col) frag.Fragment {
 		if len(vs) == 0 {
-			return nil
+			return False()
 		}
 		return frag.Query("? IN (?)", c, vs)
 	}
 }
 
-// NotIn builds `column NOT IN (...)`. Empty values yield nil.
+// NotIn builds `column NOT IN (...)`. Empty values yield [True] (`1 = 1`).
 func NotIn[T any](vs ...T) ColValuer[T] {
 	return func(c Col) frag.Fragment {
 		if len(vs) == 0 {
-			return nil
+			return True()
 		}
 		return frag.Query("? NOT IN (?)", c, vs)
 	}

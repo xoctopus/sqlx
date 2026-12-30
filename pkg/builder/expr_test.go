@@ -735,3 +735,119 @@ func TestConditions(t *testing.T) {
 	testx.Expect(t, Or(frag.Empty(), frag.Empty()).IsNil(), testx.BeTrue())
 	testx.Expect[Fragment](t, And(frag.Lit("true")), BeFragment("true"))
 }
+
+func TestEmptyInNotInAndWhereGuard(t *testing.T) {
+	ctx := context.Background()
+	colA := CT[int]("f_a")
+	tab := T("t_x", colA)
+	tab2 := T("t_y", CT[int]("f_a"))
+
+	t.Run("TrueAndFalse", func(t *testing.T) {
+		var _ SqlCondition = True()
+		var _ SqlCondition = False()
+		testx.Expect[Fragment](t, True(), BeFragment("1 = 1"))
+		testx.Expect[Fragment](t, False(), BeFragment("1 = 0"))
+		testx.Expect[Fragment](
+			t,
+			Update(tab).Set(colA.AssignBy(Value(2))).Where(True()),
+			BeFragment("UPDATE t_x SET f_a = ? WHERE 1 = 1", 2),
+		)
+		testx.Expect[Fragment](
+			t,
+			Delete().From(tab, Where(True())),
+			BeFragment("DELETE FROM t_x WHERE 1 = 1"),
+		)
+	})
+
+	t.Run("EmptyInAndNotIn", func(t *testing.T) {
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(colA.AsCond(In[int]()))),
+			BeFragment("SELECT * FROM t_x WHERE 1 = 0"),
+		)
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(And(colA.AsCond(Eq(1)), colA.AsCond(In[int]())))),
+			BeFragment("SELECT * FROM t_x WHERE (f_a = ?) AND (1 = 0)", 1),
+		)
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(Or(colA.AsCond(Eq(1)), colA.AsCond(In[int]())))),
+			BeFragment("SELECT * FROM t_x WHERE (f_a = ?) OR (1 = 0)", 1),
+		)
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(And(colA.AsCond(Eq(1)), colA.AsCond(NotIn[int]())))),
+			BeFragment("SELECT * FROM t_x WHERE (f_a = ?) AND (1 = 1)", 1),
+		)
+		testx.Expect[Fragment](
+			t,
+			Update(tab).Set(colA.AssignBy(Value(2))).Where(And(colA.AsCond(Eq(1)), colA.AsCond(In[int]()))),
+			BeFragment("UPDATE t_x SET f_a = ? WHERE (f_a = ?) AND (1 = 0)", 2, 1),
+		)
+		testx.Expect[Fragment](
+			t,
+			Delete().From(tab, Where(And(colA.AsCond(Eq(1)), colA.AsCond(In[int]())))),
+			BeFragment("DELETE FROM t_x WHERE (f_a = ?) AND (1 = 0)", 1),
+		)
+	})
+
+	t.Run("SelectAllowsEmptyWhere", func(t *testing.T) {
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(nil)),
+			BeFragment("SELECT * FROM t_x"),
+		)
+		testx.Expect[Fragment](
+			t,
+			Select(nil).From(tab, Where(And())),
+			BeFragment("SELECT * FROM t_x"),
+		)
+	})
+
+	t.Run("UpdateWhereGuard", func(t *testing.T) {
+		testx.Expect[Fragment](
+			t,
+			Update(tab).Set(colA.AssignBy(Value(2))),
+			BeFragment("UPDATE t_x SET f_a = ?", 2),
+		)
+		testx.Expect[Fragment](
+			t,
+			Update(tab).From(tab2, Comment("c")).Set(colA.AssignBy(Value(2))).Where(CC[int](tab.C("f_a")).AsCond(Eq(1))),
+			BeFragment("-- c\nUPDATE t_x SET f_a = ? FROM t_y WHERE t_x.f_a = ?", 2, 1),
+		)
+		testx.ExpectPanic[error](
+			t,
+			func() { _, _ = frag.Collect(ctx, Update(tab).Set(colA.AssignBy(Value(2))).Where(nil)) },
+			testx.ErrorContains("update statement has empty where condition; use builder.True() for full-table update"),
+		)
+		testx.ExpectPanic[error](
+			t,
+			func() { _, _ = frag.Collect(ctx, Update(tab).Set(colA.AssignBy(Value(2))).Where(And())) },
+			testx.ErrorContains("update statement has empty where condition; use builder.True() for full-table update"),
+		)
+		testx.ExpectPanic[error](
+			t,
+			func() { _, _ = frag.Collect(ctx, Update(tab).From(tab2, Where(nil)).Set(colA.AssignBy(Value(2)))) },
+			testx.ErrorContains("update statement has empty where condition; use builder.True() for full-table update"),
+		)
+	})
+
+	t.Run("DeleteWhereGuard", func(t *testing.T) {
+		testx.Expect[Fragment](
+			t,
+			Delete().From(tab),
+			BeFragment("DELETE FROM t_x"),
+		)
+		testx.ExpectPanic[error](
+			t,
+			func() { _, _ = frag.Collect(ctx, Delete().From(tab, Where(nil))) },
+			testx.ErrorContains("delete statement has empty where condition; use builder.True() for full-table delete"),
+		)
+		testx.ExpectPanic[error](
+			t,
+			func() { _, _ = frag.Collect(ctx, Delete().From(tab, Where(And()))) },
+			testx.ErrorContains("delete statement has empty where condition; use builder.True() for full-table delete"),
+		)
+	})
+}

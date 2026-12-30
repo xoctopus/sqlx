@@ -87,8 +87,8 @@ func TestColumns(t *testing.T) {
 		t.Run("In", func(t *testing.T) {
 			Expect(t, c1.AsCond(builder.In(1, 2, 3)), BeFragment("f_id IN (?,?,?)", 1, 2, 3))
 			Expect(t, c1.AsCond(builder.NotIn(1, 2, 3)), BeFragment("f_id NOT IN (?,?,?)", 1, 2, 3))
-			Expect(t, c1.AsCond(builder.In[int]()), BeNil[Fragment]())
-			Expect(t, c1.AsCond(builder.NotIn[int]()), BeNil[Fragment]())
+			Expect(t, c1.AsCond(builder.In[int]()), BeFragment("1 = 0"))
+			Expect(t, c1.AsCond(builder.NotIn[int]()), BeFragment("1 = 1"))
 		})
 		t.Run("Null", func(t *testing.T) {
 			Expect(t, c1.AsCond(builder.IsNull[int]()), BeFragment("f_id IS NULL"))

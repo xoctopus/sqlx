@@ -3,6 +3,8 @@ package builder
 import (
 	"context"
 
+	"github.com/xoctopus/x/misc/must"
+
 	"github.com/xoctopus/sqlx/pkg/frag"
 )
 
@@ -28,6 +30,12 @@ func (s StmtDelete) From(t Table, additions ...Addition) *StmtDelete {
 }
 
 func (s *StmtDelete) Frag(ctx context.Context) frag.Iter {
+	for _, a := range s.additions {
+		if a != nil && a.Type() == Addition_WHERE {
+			must.BeTrueF(!frag.IsNil(a), "delete statement has empty where condition; use builder.True() for full-table delete")
+		}
+	}
+
 	return func(yield func(string, []any) bool) {
 		comments := ExtractAdditions(Addition_COMMENT, s.additions...)
 		if !frag.IsNil(comments) {

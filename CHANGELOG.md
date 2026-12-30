@@ -1,6 +1,22 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.6...HEAD)
+## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.8...HEAD)
+
+> 0001-01-01
+
+
+<a name="v0.4.8"></a>
+## [v0.4.8](https://github.com/xoctopus/sqlx/compare/v0.4.7...v0.4.8)
+
+> 2026-12-30
+
+### Fix
+
+* **migrator:** skip empty sql_meta INSERT statements
+
+
+<a name="v0.4.7"></a>
+## [v0.4.7](https://github.com/xoctopus/sqlx/compare/v0.4.6...v0.4.7)
 
 > 2026-12-30
 
@@ -10,6 +26,7 @@
 
 ### Fix
 
+* **adaptor:** normalize column defaults and fix mysql/tidb diff drift
 * **adaptor:** invoke errWrapper on Exec/Query/Commit and wrap conflict errors
 
 

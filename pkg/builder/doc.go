@@ -104,6 +104,8 @@
 //
 //   - [Exists]: EXISTS (subquery)
 //
+//   - [True] / [False]: always-true (`1 = 1`) and always-false (`1 = 0`) conditions
+//
 // e.g.:
 //
 //	Xor(

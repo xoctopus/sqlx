@@ -26,6 +26,16 @@ func Xor(conditions ...frag.Fragment) SqlCondition {
 	return compose("XOR", process(conditions))
 }
 
+// True returns an always-true SQL condition (`1 = 1`).
+func True() SqlCondition {
+	return AsCond(frag.Lit("1 = 1"))
+}
+
+// False returns an always-false SQL condition (`1 = 0`).
+func False() SqlCondition {
+	return AsCond(frag.Lit("1 = 0"))
+}
+
 // SqlCondition is a SQL boolean condition.
 type SqlCondition interface {
 	frag.Fragment

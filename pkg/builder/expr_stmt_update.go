@@ -46,9 +46,7 @@ func (s StmtUpdate) From(from Table, additions ...Addition) *StmtUpdate {
 }
 
 func (s StmtUpdate) Where(cond frag.Fragment, additions ...Addition) *StmtUpdate {
-	if cond != nil {
-		s.additions = []Addition{Where(cond)}
-	}
+	s.additions = append(s.additions, Where(cond))
 	s.additions = append(s.additions, additions...)
 	return &s
 }
@@ -64,9 +62,15 @@ func (s *StmtUpdate) Frag(ctx context.Context) frag.Iter {
 		hasFrom = true
 	}
 	for _, a := range s.additions {
+		if a == nil {
+			continue
+		}
 		if a.Type() == Addition_JOIN {
 			ctx = WithToggles(ctx, TOGGLE__MULTI_TABLE)
 			hasJoin = true
+		}
+		if a.Type() == Addition_WHERE {
+			must.BeTrueF(!frag.IsNil(a), "update statement has empty where condition; use builder.True() for full-table update")
 		}
 	}
 
