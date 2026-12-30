@@ -26,3 +26,10 @@ services:
     volumes:
       - ./init_postgres.sql:/docker-entrypoint-initdb.d/init.sql
     restart: always
+
+  tidb:
+    image: pingcap/tidb:v8.5.1
+    container_name: tidb_8_5_1
+    ports:
+      - "14000:4000"
+    restart: always

@@ -1,11 +1,18 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.5...HEAD)
+## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.6...HEAD)
+
+> 0001-01-01
+
+
+<a name="v0.4.6"></a>
+## [v0.4.6](https://github.com/xoctopus/sqlx/compare/v0.4.5...v0.4.6)
 
 > 2026-12-13
 
 ### Feat
 
+* **def:** forbid conflicting autoincr and autorand tags
 * **types:** refine ID/Serial, add Random pk
 * **types:** decimal JSON and OpenAPI for ULID
 

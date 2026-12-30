@@ -35,5 +35,6 @@
 // # Driver packages
 //
 //   - mysql: full Adaptor + Dialect (registered on import)
+//   - tidb: full Adaptor + Dialect (registered on import)
 //   - postgres / sqlite: undone
 package adaptor

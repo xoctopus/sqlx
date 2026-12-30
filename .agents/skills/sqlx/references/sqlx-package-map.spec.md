@@ -25,16 +25,16 @@
 
 业务与 skill 默认只依赖 `pkg/*`. 下列包供实现使用, 外部一般不直接 import:
 
-| pkg                                            | 职责                     |
-|------------------------------------------------|--------------------------|
-| `internal/sql/adaptor`                         | Adaptor / Dialect / 注册 |
-| `internal/sql/adaptor/mysql` (postgres/sqlite) | 各驱动实现               |
-| `internal/sql/loggingdriver`                   | 插值与日志 driver 包装   |
-| `internal/sql/scanner`                         | Rows 扫描 (供 `helper`)  |
-| `internal/def`                                 | 列 / 键定义解析          |
-| `internal/structs`                             | 结构体与表列映射         |
-| `internal/diff`                                | Catalog diff / 迁移模式  |
-| `pkg/migrator/internal`                        | 迁移 SQL meta 生成       |
-| `pkg/migrator/models`                          | 迁移元数据表模型         |
+| pkg                                                   | 职责                     |
+|-------------------------------------------------------|--------------------------|
+| `internal/sql/adaptor`                                | Adaptor / Dialect / 注册 |
+| `internal/sql/adaptor/mysql` (`tidb`/postgres/sqlite) | 各驱动实现               |
+| `internal/sql/loggingdriver`                          | 插值与日志 driver 包装   |
+| `internal/sql/scanner`                                | Rows 扫描 (供 `helper`)  |
+| `internal/def`                                        | 列 / 键定义解析          |
+| `internal/structs`                                    | 结构体与表列映射         |
+| `internal/diff`                                       | Catalog diff / 迁移模式  |
+| `pkg/migrator/internal`                               | 迁移 SQL meta 生成       |
+| `pkg/migrator/models`                                 | 迁移元数据表模型         |
 
 使用 `go doc <package>` 获取更详细的包职能和关键接口

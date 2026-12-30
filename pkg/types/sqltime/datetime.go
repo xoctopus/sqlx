@@ -30,7 +30,7 @@ type Datetime struct {
 
 func (Datetime) DBType(driver string) string {
 	switch strings.ToLower(driver) {
-	case "mysql":
+	case "mysql", "tidb":
 		return "datetime"
 	case "postgres", "pg":
 		return "timestamp"

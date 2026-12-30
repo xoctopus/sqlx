@@ -243,6 +243,7 @@ func TestSqlTime_Datetime(t *testing.T) {
 	datetime := Datetime{}
 	t.Run("DBType", func(t *testing.T) {
 		Expect(t, datetime.DBType("mysql"), Equal("datetime"))
+		Expect(t, datetime.DBType("tidb"), Equal("datetime"))
 		Expect(t, datetime.DBType("postgres"), Equal("timestamp"))
 		ExpectPanic[string](t, func() { datetime.DBType("sqlite") })
 	})

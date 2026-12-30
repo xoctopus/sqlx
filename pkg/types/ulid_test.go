@@ -20,6 +20,7 @@ func TestULID(t *testing.T) {
 		Expect(t, u.DBType("sqlite"), Equal("blob"))
 		Expect(t, u.DBType("SQLite"), Equal("blob"))
 		Expect(t, u.DBType("mysql"), Equal("binary"))
+		Expect(t, u.DBType("tidb"), Equal("binary"))
 		Expect(t, u.DBType(""), Equal("binary"))
 	})
 
@@ -28,6 +29,7 @@ func TestULID(t *testing.T) {
 		Expect(t, u.DBFixedWidth("duckdb"), BeNil[*uint64]())
 		Expect(t, u.DBFixedWidth("sqlite"), BeNil[*uint64]())
 		Expect(t, u.DBFixedWidth("mysql"), Equal(new(uint64(16))))
+		Expect(t, u.DBFixedWidth("tidb"), Equal(new(uint64(16))))
 		Expect(t, u.DBFixedWidth(""), Equal(new(uint64(16))))
 	})
 

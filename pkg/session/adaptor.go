@@ -5,6 +5,7 @@ import (
 
 	"github.com/xoctopus/sqlx/internal/sql/adaptor"
 	_ "github.com/xoctopus/sqlx/internal/sql/adaptor/mysql"
+	_ "github.com/xoctopus/sqlx/internal/sql/adaptor/tidb"
 )
 
 type Adaptor = adaptor.Adaptor
