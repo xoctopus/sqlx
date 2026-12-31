@@ -9,12 +9,10 @@ import (
 
 // gConfig global timestamp config
 var gConfig = struct {
-	output   *syncx.OnceOverride[string]
-	inputs   *syncx.Set[string]
-	timezone *syncx.OnceOverride[*time.Location]
+	output *syncx.OnceOverride[string]
+	inputs *syncx.Set[string]
 }{
-	output:   syncx.NewOnceOverride(DefaultOutputLayout),
-	timezone: syncx.NewOnceOverride(time.Local),
+	output: syncx.NewOnceOverride(DefaultOutputLayout),
 	inputs: syncx.NewSet[string](
 		RFC3339,
 		RFC3339Milli,
@@ -43,16 +41,6 @@ func AddTimeInputLayouts(layouts ...string) {
 // GetTimeInputLayouts returns registered parse layouts.
 func GetTimeInputLayouts() []string {
 	return gConfig.inputs.Keys()
-}
-
-// SetTimezone sets the global timezone used for parse/format.
-func SetTimezone(timezone *time.Location) {
-	gConfig.timezone.Set(timezone)
-}
-
-// GetTimezone returns the global timezone.
-func GetTimezone() *time.Location {
-	return gConfig.timezone.Value()
 }
 
 var (

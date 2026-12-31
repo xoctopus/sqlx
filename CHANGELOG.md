@@ -1,8 +1,18 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.9-rc2...HEAD)
+## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.9-rc3...HEAD)
 
 > 0001-01-01
+
+
+<a name="v0.4.9-rc3"></a>
+## [v0.4.9-rc3](https://github.com/xoctopus/sqlx/compare/v0.4.9-rc2...v0.4.9-rc3)
+
+> 2026-12-31
+
+### Feat
+
+* **devpkg:** make model CRUD generation opt-in via +genx:model=crud
 
 
 <a name="v0.4.9-rc2"></a>

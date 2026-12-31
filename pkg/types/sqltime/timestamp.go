@@ -11,7 +11,7 @@ import (
 // ParseTimestamp parses input using configured input layouts.
 func ParseTimestamp(input string) (d Timestamp, err error) {
 	for layout := range gConfig.inputs.Range {
-		t, e := time.ParseInLocation(layout, input, gConfig.timezone.Value())
+		t, e := time.ParseInLocation(layout, input, time.Local)
 		if e == nil {
 			return Timestamp{t}, nil
 		}
@@ -22,16 +22,16 @@ func ParseTimestamp(input string) (d Timestamp, err error) {
 
 // ParseTimestampWithLayout parses input with an explicit layout.
 func ParseTimestampWithLayout(input, layout string) (Timestamp, error) {
-	t, err := time.ParseInLocation(layout, input, gConfig.timezone.Value())
+	t, err := time.ParseInLocation(layout, input, time.Local)
 	if err != nil {
 		return TimestampZero, err
 	}
 	return Timestamp{t}, nil
 }
 
-// AsTimestamp converts t to Timestamp in the configured timezone.
+// AsTimestamp converts t to Timestamp in time.Local.
 func AsTimestamp(t time.Time) Timestamp {
-	return Timestamp{t.In(gConfig.timezone.Value())}
+	return Timestamp{t.In(time.Local)}
 }
 
 // Timestamp as seconds precision
@@ -69,7 +69,7 @@ func (t *Timestamp) Scan(src any) error {
 		*t = TimestampZero
 		return nil
 	}
-	t.Time = time.Unix(digital, 0).In(gConfig.timezone.Value())
+	t.Time = time.Unix(digital, 0).In(time.Local)
 	return nil
 }
 
@@ -85,7 +85,7 @@ func (t Timestamp) String() string {
 }
 
 func (t Timestamp) Format(layout string) string {
-	return t.In(gConfig.timezone.Value()).Format(layout)
+	return t.In(time.Local).Format(layout)
 }
 
 func (t Timestamp) MarshalText() ([]byte, error) {

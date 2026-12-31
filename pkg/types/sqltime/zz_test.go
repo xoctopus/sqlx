@@ -11,8 +11,9 @@ import (
 )
 
 func Init(t *testing.T) {
-	SetTimezone(CST)
-	Expect(t, GetTimezone(), Equal(CST))
+	orig := time.Local
+	time.Local = CST
+	t.Cleanup(func() { time.Local = orig })
 
 	Expect(t, GetTimeOutputLayout(), Equal(DefaultOutputLayout))
 	SetTimeOutputLayout(DefaultOutputLayout)
@@ -90,7 +91,7 @@ func TestSqlTime_Timestamp(t *testing.T) {
 		Expect(t, tp, Equal(TimestampMilliZero))
 	})
 
-	tt := time.Unix(593650800, 123000000).In(GetTimezone())
+	tt := time.Unix(593650800, 123000000).In(time.Local)
 	ts := AsTimestamp(tt)
 	tp := AsTimestampMilli(tt)
 
@@ -239,7 +240,7 @@ func TestSqlTime_Timestamp(t *testing.T) {
 func TestSqlTime_Datetime(t *testing.T) {
 	Init(t)
 
-	tt := time.Unix(593650800, 123000000).In(GetTimezone())
+	tt := time.Unix(593650800, 123000000).In(time.Local)
 	datetime := Datetime{}
 	t.Run("DBType", func(t *testing.T) {
 		Expect(t, datetime.DBType("mysql"), Equal("datetime"))
@@ -272,4 +273,63 @@ func TestSqlTime_Datetime(t *testing.T) {
 			Expect(t, datetime.Scan("invalid_type"), Failed())
 		})
 	})
+}
+
+func TestSqlTime_FollowsTimeLocal(t *testing.T) {
+	orig := time.Local
+	t.Cleanup(func() { time.Local = orig })
+
+	const instantSec int64 = 593650800
+	const instantMilli int64 = 593650800123
+	ref := time.Unix(instantSec, 123000000).UTC()
+
+	cases := []struct {
+		name     string
+		loc      *time.Location
+		wantUnix int64
+		wantStr  string
+		wantFmt  string
+	}{
+		{
+			name:     "CST",
+			loc:      CST,
+			wantUnix: instantSec,
+			wantStr:  "1988-10-24T07:00:00.123+08:00",
+			wantFmt:  "1988-10-24 07:00:00",
+		},
+		{
+			name:     "JST",
+			loc:      JST,
+			wantUnix: instantSec - 3600,
+			wantStr:  "1988-10-24T08:00:00.123+09:00",
+			wantFmt:  "1988-10-24 08:00:00",
+		},
+	}
+
+	for _, tc := range cases {
+		time.Local = tc.loc
+
+		ts, err := ParseTimestamp("1988-10-24 07:00:00")
+		Expect(t, err, Succeed())
+		Expect(t, ts.Unix(), Equal(tc.wantUnix))
+
+		tp, err := ParseTimestampMilli("1988-10-24 07:00:00.123")
+		Expect(t, err, Succeed())
+		Expect(t, tp.Int(), Equal(tc.wantUnix*1000+123))
+
+		Expect(t, AsTimestamp(ref).Location(), Equal(tc.loc))
+		Expect(t, AsTimestampMilli(ref).Location(), Equal(tc.loc))
+		Expect(t, AsDatetime(ref).Location(), Equal(tc.loc))
+
+		var scannedTS Timestamp
+		Expect(t, scannedTS.Scan(instantSec), Succeed())
+		Expect(t, scannedTS.Location(), Equal(tc.loc))
+		Expect(t, scannedTS.Format(DateTime), Equal(tc.wantFmt))
+
+		var scannedTP TimestampMilli
+		Expect(t, scannedTP.Scan(instantMilli), Succeed())
+		Expect(t, scannedTP.Location(), Equal(tc.loc))
+		Expect(t, scannedTP.String(), Equal(tc.wantStr))
+		Expect(t, scannedTP.Format(DateTime), Equal(tc.wantFmt))
+	}
 }

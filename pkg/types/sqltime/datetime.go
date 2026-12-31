@@ -18,7 +18,7 @@ var (
 	DatetimeEpochPrecision = "1970-01-01 00:00:00.000"
 )
 
-// AsDatetime converts t to Datetime in the configured timezone.
+// AsDatetime converts t to Datetime in time.Local.
 func AsDatetime(t time.Time) Datetime {
 	return Datetime{AsTimestamp(t)}
 }
