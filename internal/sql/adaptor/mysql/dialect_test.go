@@ -304,6 +304,25 @@ func TestDialect_AutoRandom_Hack(t *testing.T) {
 	Expect(t, rows[1].ID != 0, BeTrue())
 	Expect(t, rows[0].ID != rows[1].ID, BeTrue())
 
+	singleCols, singleVals := helper.CVsForInsertion(autoRandomRecord{Name: "charlie"})
+	res, err := a.Exec(ctx, builder.Insert().Into(tab).Values(singleCols, singleVals...))
+	Expect(t, err, Succeed())
+	lastID, err := res.LastInsertId()
+	Expect(t, err, Succeed())
+	Expect(t, lastID > 0, BeTrue())
+	var single autoRandomRecord
+	err = helper.QueryAndScan(
+		ctx, a,
+		builder.Select(builder.ColsIterOf(tab.Cols())).From(
+			tab,
+			builder.Where(builder.CC[types.ID](idCol).AsCond(builder.Eq(types.ID(lastID)))),
+		),
+		&single,
+	)
+	Expect(t, err, Succeed())
+	Expect(t, single.ID, Equal(types.ID(lastID)))
+	Expect(t, single.Name, Equal("charlie"))
+
 	// Catalog scan matches code definition with zero migration diff.
 	catalog, err := a.Catalog(ctx)
 	Expect(t, err, Succeed())

@@ -183,14 +183,20 @@ func (m Org) ColumnRel() map[string][]string {
 func (m *Org) Create(ctx context.Context) error {
 	m.MarkCreatedAt()
 	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TOrg).Adaptor().Exec(
+	res, err := session.MustFor(ctx, TOrg).Adaptor().Exec(
 		ctx,
 		builder.Insert().Into(
 			TOrg,
 			builder.Comment("Org.Create"),
 		).Values(cols, values...),
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if id, err := res.LastInsertId(); err == nil && id > 0 {
+		m.ID = types.ID(id)
+	}
+	return nil
 }
 
 // List fetch Org datalist with condition and additions

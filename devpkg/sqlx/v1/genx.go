@@ -18,6 +18,8 @@ var (
 	tplModel []byte
 	//go:embed tpls/sqlx.go_model_create.tpl
 	tplCreate []byte
+	//go:embed tpls/sqlx.go_model_create_autogen.tpl
+	tplCreateAutoGen []byte
 	//go:embed tpls/sqlx.go_model_datalist.tpl
 	tplList []byte
 	//go:embed tpls/sqlx.go_model_fetch_by_unique.tpl
@@ -94,6 +96,26 @@ func (x *g) Generate(c genx.Context, t types.Type) error {
 		})
 	}
 
+	createTpl := tplCreate
+	createArgs := []*s.TArg{
+		s.Arg(ctx, "T", m.Ident()),
+		s.Arg(ctx, "CreationMarker", m.CreationMarker()),
+		s.Arg(ctx, "CreateComment", m.CommentOf("Create")),
+		s.ArgExposeUnsafe(ctx, "context", "Context"),
+		s.ArgExposeUnsafe(ctx, _helper, "CVsForInsertion").WithName("helper.CVsForInsertion"),
+		s.ArgExposeUnsafe(ctx, _session, "MustFor").WithName("session.MustFor"),
+		s.ArgExposeUnsafe(ctx, _builder, "Comment").WithName("builder.Comment"),
+		s.ArgExposeUnsafe(ctx, _builder, "Insert").WithName("builder.Insert"),
+	}
+	if m.autoGen != nil {
+		createTpl = tplCreateAutoGen
+		createArgs = append(
+			createArgs,
+			s.Arg(ctx, "AutoGenField", s.Block(m.autoGen.FieldName)),
+			s.Arg(ctx, "AutoGenType", s.Ident(ctx, m.autoGen.Type)),
+		)
+	}
+
 	ss := []s.Snippet{
 		s.Template(
 			bytes.NewReader(tplModel),
@@ -121,17 +143,7 @@ func (x *g) Generate(c genx.Context, t types.Type) error {
 			s.ArgExposeUnsafe(ctx, _builder, "GetColDef").WithName("builder.GetColDef"),
 			s.ArgExposeUnsafe(ctx, _builder, "ColumnsAndValues").WithName("builder.ColumnsAndValues"),
 		),
-		s.Template(
-			bytes.NewReader(tplCreate),
-			s.Arg(ctx, "T", m.Ident()),
-			s.Arg(ctx, "CreationMarker", m.CreationMarker()),
-			s.Arg(ctx, "CreateComment", m.CommentOf("Create")),
-			s.ArgExposeUnsafe(ctx, "context", "Context"),
-			s.ArgExposeUnsafe(ctx, _helper, "CVsForInsertion").WithName("helper.CVsForInsertion"),
-			s.ArgExposeUnsafe(ctx, _session, "MustFor").WithName("session.MustFor"),
-			s.ArgExposeUnsafe(ctx, _builder, "Comment").WithName("builder.Comment"),
-			s.ArgExposeUnsafe(ctx, _builder, "Insert").WithName("builder.Insert"),
-		),
+		s.Template(bytes.NewReader(createTpl), createArgs...),
 		s.Template(
 			bytes.NewReader(tplList),
 			s.Arg(ctx, "T", m.Ident()),

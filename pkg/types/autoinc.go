@@ -105,6 +105,11 @@ func (id *ID) UnmarshalJSON(data []byte) error {
 //     databases and ordered scans, but can create write hotspots on the trailing
 //     range/region in range-partitioned distributed databases. For hotspot-free
 //     distributed inserts, prefer [Random].
+//   - Best-effort backfill: generated `Create` populates this field only when
+//     `sql.Result.LastInsertId()` succeeds with `id > 0`. Backfill is not
+//     guaranteed across drivers (e.g., PostgreSQL/`pgx` does not support
+//     `LastInsertId()`), so business logic should not rely on database-generated
+//     surrogate keys.
 type Serial struct {
 	// ID 自增主键
 	ID ID `db:"f_id,autoincr" json:"-"`
@@ -125,6 +130,11 @@ type Serial struct {
 //   - Trade-off: keeps a compact 8-byte BIGINT primary key without application-side
 //     ID generation, but values are NOT ordered by insertion time. Do not rely on
 //     `ORDER BY f_id` for recency; use a creation timestamp column or [ULID].
+//   - Best-effort backfill: generated `Create` populates this field only when
+//     `sql.Result.LastInsertId()` succeeds with `id > 0`. Backfill is not
+//     guaranteed across drivers (e.g., PostgreSQL/`pgx` does not support
+//     `LastInsertId()`), so business logic should not rely on database-generated
+//     surrogate keys.
 //
 // ref:
 //   - https://docs.pingcap.com/tidb/stable/auto-random/

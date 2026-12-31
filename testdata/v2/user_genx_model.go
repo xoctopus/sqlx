@@ -190,14 +190,20 @@ func (m User) ColumnRel() map[string][]string {
 func (m *User) Create(ctx context.Context) error {
 	m.MarkCreatedAt()
 	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TUser).Adaptor().Exec(
+	res, err := session.MustFor(ctx, TUser).Adaptor().Exec(
 		ctx,
 		builder.Insert().Into(
 			TUser,
 			builder.Comment("User.Create"),
 		).Values(cols, values...),
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if id, err := res.LastInsertId(); err == nil && id > 0 {
+		m.ID = types.ID(id)
+	}
+	return nil
 }
 
 // List fetch User datalist with condition and additions

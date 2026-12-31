@@ -200,14 +200,20 @@ func (m Shipment) ColumnRel() map[string][]string {
 func (m *Shipment) Create(ctx context.Context) error {
 	m.MarkCreatedAt()
 	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TShipment).Adaptor().Exec(
+	res, err := session.MustFor(ctx, TShipment).Adaptor().Exec(
 		ctx,
 		builder.Insert().Into(
 			TShipment,
 			builder.Comment("Shipment.Create"),
 		).Values(cols, values...),
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if id, err := res.LastInsertId(); err == nil && id > 0 {
+		m.ID = types.ID(id)
+	}
+	return nil
 }
 
 // List fetch Shipment datalist with condition and additions

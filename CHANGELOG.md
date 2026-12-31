@@ -2,7 +2,11 @@
 <a name="HEAD"></a>
 ## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.9-rc1...HEAD)
 
-> 0001-01-01
+> 2026-12-31
+
+### Fix
+
+* **types:** always refresh UpdatedAt in MarkModifiedAt
 
 
 <a name="v0.4.9-rc1"></a>

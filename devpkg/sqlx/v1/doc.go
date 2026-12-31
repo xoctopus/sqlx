@@ -49,4 +49,14 @@
 //		// @model rel=Product.ProductID
 //		ProductID ProductID `db:"product_id"`
 //	}
+//
+// # Primary Key Backfill in Create
+//
+// For models containing an `autoincr` or `autorand` field, generated `Create`
+// performs best-effort backfill via `sql.Result.LastInsertId()` and only writes
+// the field when the call succeeds with `id > 0`. This behavior is not
+// guaranteed across drivers (for example, PostgreSQL/`pgx` does not support
+// `LastInsertId()`), so business logic should not depend on database-generated
+// primary/serial/random keys and should instead use explicit business
+// identifiers (such as `ULID` or snowflake IDs).
 package sqlx

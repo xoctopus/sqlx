@@ -63,6 +63,9 @@ func NewModel(g genx.Context, t types.Type) *Model {
 	fm := make(map[string]*structs.Field)
 	for _, f := range m.fields {
 		fm[f.FieldName] = f
+		if m.autoGen == nil && f.ColumnDef.IsAutoGen() {
+			m.autoGen = f
+		}
 		if f.ColumnDef.Comment == "" {
 			e.GetFieldDocByName(f.FieldName)
 			d := docx.Parse(g.Packages().DocByPos(token.Pos(typx.PosOfStructField(f.Field))))
@@ -121,6 +124,7 @@ type Model struct {
 	desc  []string
 
 	primary *def.KeyDefine
+	autoGen *structs.Field
 	indexes []*def.KeyDefine
 	uniques []*def.KeyDefine
 

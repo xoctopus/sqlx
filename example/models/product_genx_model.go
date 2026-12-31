@@ -198,14 +198,20 @@ func (m Product) ColumnRel() map[string][]string {
 func (m *Product) Create(ctx context.Context) error {
 	m.MarkCreatedAt()
 	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TProduct).Adaptor().Exec(
+	res, err := session.MustFor(ctx, TProduct).Adaptor().Exec(
 		ctx,
 		builder.Insert().Into(
 			TProduct,
 			builder.Comment("Product.Create"),
 		).Values(cols, values...),
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if id, err := res.LastInsertId(); err == nil && id > 0 {
+		m.ID = types.ID(id)
+	}
+	return nil
 }
 
 // List fetch Product datalist with condition and additions
