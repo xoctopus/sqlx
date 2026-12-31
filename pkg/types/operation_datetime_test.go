@@ -39,11 +39,29 @@ func TestOperationDatetime(t *testing.T) {
 			Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
 		})
 		t.Run("UserMarked", func(t *testing.T) {
-			ts := sqltime.AsDatetime(time.Now())
-			ops.CreatedAt = ts
-			ops.UpdatedAt = ts
-			Expect(t, ts.Equal(ops.CreatedAt.Unwrap()), BeTrue())
-			Expect(t, ts.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkCreatedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		})
+		t.Run("UserMarkedCreatedAtOnly", func(t *testing.T) {
+			ops := types.OperationDatetime{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.MarkCreatedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		})
+		t.Run("MarkModifiedAtRefreshesExisting", func(t *testing.T) {
+			ops := types.OperationDatetime{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkModifiedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 		})
 	})
 
@@ -58,6 +76,17 @@ func TestOperationDatetime(t *testing.T) {
 		col, _, defv := ops.SoftDeletion()
 		Expect(t, col, Equal("DeletedAt"))
 		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeZero))
+
+		t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
+			ops := types.OperationDatetime{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkDeletedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
+		})
 	})
 }
 
@@ -89,11 +118,29 @@ func TestOperationDatetimePrecise(t *testing.T) {
 			Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
 		})
 		t.Run("UserMarked", func(t *testing.T) {
-			ts := sqltime.AsDatetime(time.Now())
-			ops.CreatedAt = ts
-			ops.UpdatedAt = ts
-			Expect(t, ts.Equal(ops.CreatedAt.Unwrap()), BeTrue())
-			Expect(t, ts.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkCreatedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		})
+		t.Run("UserMarkedCreatedAtOnly", func(t *testing.T) {
+			ops := types.OperationDatetimePrecise{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.MarkCreatedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		})
+		t.Run("MarkModifiedAtRefreshesExisting", func(t *testing.T) {
+			ops := types.OperationDatetimePrecise{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkModifiedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 		})
 	})
 
@@ -108,5 +155,16 @@ func TestOperationDatetimePrecise(t *testing.T) {
 		col, _, defv := ops.SoftDeletion()
 		Expect(t, col, Equal("DeletedAt"))
 		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeZero))
+
+		t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
+			ops := types.OperationDatetimePrecise{}
+			old := sqltime.AsDatetime(time.Now().Add(-time.Hour))
+			ops.CreatedAt = old
+			ops.UpdatedAt = old
+			ops.MarkDeletedAt()
+			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
+		})
 	})
 }

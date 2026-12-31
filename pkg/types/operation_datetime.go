@@ -27,16 +27,14 @@ type CreationModificationDatetime struct {
 }
 
 func (cu *CreationModificationDatetime) MarkCreatedAt() {
-	cu.MarkModifiedAt()
-	if cu.CreatedAt.IsZero() {
-		cu.CreatedAt = cu.UpdatedAt
+	cu.CreationDatetime.MarkCreatedAt()
+	if cu.UpdatedAt.IsZero() {
+		cu.UpdatedAt = cu.CreatedAt
 	}
 }
 
 func (cu *CreationModificationDatetime) MarkModifiedAt() {
-	if cu.UpdatedAt.IsZero() {
-		cu.UpdatedAt.Time = time.Now()
-	}
+	cu.UpdatedAt.Time = time.Now()
 }
 
 // CreationModificationDeletionDatetime adds soft-deletion DeletedAt.

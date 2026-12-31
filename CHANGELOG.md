@@ -1,11 +1,18 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.8...HEAD)
+## [HEAD](https://github.com/xoctopus/sqlx/compare/v0.4.9-rc1...HEAD)
 
-> 2026-12-30
+> 0001-01-01
+
+
+<a name="v0.4.9-rc1"></a>
+## [v0.4.9-rc1](https://github.com/xoctopus/sqlx/compare/v0.4.8...v0.4.9-rc1)
+
+> 2026-12-31
 
 ### Fix
 
+* **adaptor:** enforce clientFoundRows and interpolateParams for mysql and tidb
 * **adaptor:** redact DSN credentials and harden auto-create database
 * **builder:** handle empty In/NotIn and guard empty Where on Update/Delete
 * **diff:** preserve index column order and detect uniqueness/column changes

@@ -27,16 +27,14 @@ type CreationModificationTime struct {
 }
 
 func (cu *CreationModificationTime) MarkModifiedAt() {
-	if cu.UpdatedAt.IsZero() {
-		cu.UpdatedAt = sqltime.AsTimestamp(time.Now())
-	}
+	cu.UpdatedAt = sqltime.AsTimestamp(time.Now())
 }
 
 func (cu *CreationModificationTime) MarkCreatedAt() {
-	cu.MarkModifiedAt()
+	cu.CreationTime.MarkCreatedAt()
 
-	if cu.CreatedAt.IsZero() {
-		cu.CreatedAt = cu.UpdatedAt
+	if cu.UpdatedAt.IsZero() {
+		cu.UpdatedAt = cu.CreatedAt
 	}
 }
 

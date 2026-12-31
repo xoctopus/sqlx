@@ -42,14 +42,34 @@ func TestCreationModificationTime(t *testing.T) {
 
 	t.Run("UserMarked", func(t *testing.T) {
 		ops := sqlops.CreationModificationTime{}
-		ts := sqltime.AsTimestamp(time.Now())
-		ops.CreatedAt = ts
-		ops.UpdatedAt = ts
+		old := sqltime.AsTimestamp(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
 
 		ops.MarkCreatedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("UserMarkedCreatedAtOnly", func(t *testing.T) {
+		ops := sqlops.CreationModificationTime{}
+		old := sqltime.AsTimestamp(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+
+		ops.MarkCreatedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("MarkModifiedAtRefreshesExisting", func(t *testing.T) {
+		ops := sqlops.CreationModificationTime{}
+		old := sqltime.AsTimestamp(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
+
 		ops.MarkModifiedAt()
-		Expect(t, ts.Equal(ops.CreatedAt.Unwrap()), BeTrue())
-		Expect(t, ts.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 	})
 
 	t.Run("MarkModifiedAtOnly", func(t *testing.T) {
@@ -68,6 +88,18 @@ func TestCreationModificationDeletionTime(t *testing.T) {
 		ops.MarkDeletedAt()
 		Expect(t, ops.DeletedAt.IsZero(), BeFalse())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
+		ops := sqlops.OperationTime{}
+		old := sqltime.AsTimestamp(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
+
+		ops.MarkDeletedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 		Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
 	})
 
@@ -111,14 +143,34 @@ func TestCreationModificationTimePrecise(t *testing.T) {
 
 	t.Run("UserMarked", func(t *testing.T) {
 		ops := sqlops.CreationModificationTimePrecise{}
-		ts := sqltime.AsTimestampMilli(time.Now())
-		ops.CreatedAt = ts
-		ops.UpdatedAt = ts
+		old := sqltime.AsTimestampMilli(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
 
 		ops.MarkCreatedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("UserMarkedCreatedAtOnly", func(t *testing.T) {
+		ops := sqlops.CreationModificationTimePrecise{}
+		old := sqltime.AsTimestampMilli(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+
+		ops.MarkCreatedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("MarkModifiedAtRefreshesExisting", func(t *testing.T) {
+		ops := sqlops.CreationModificationTimePrecise{}
+		old := sqltime.AsTimestampMilli(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
+
 		ops.MarkModifiedAt()
-		Expect(t, ts.Equal(ops.CreatedAt.Unwrap()), BeTrue())
-		Expect(t, ts.Equal(ops.UpdatedAt.Unwrap()), BeTrue())
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 	})
 
 	t.Run("MarkModifiedAtOnly", func(t *testing.T) {
@@ -137,6 +189,18 @@ func TestCreationModificationDeletionTimePrecise(t *testing.T) {
 		ops.MarkDeletedAt()
 		Expect(t, ops.DeletedAt.IsZero(), BeFalse())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
+	})
+
+	t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
+		ops := sqlops.OperationTimePrecise{}
+		old := sqltime.AsTimestampMilli(time.Now().Add(-time.Hour))
+		ops.CreatedAt = old
+		ops.UpdatedAt = old
+
+		ops.MarkDeletedAt()
+		Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
+		Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
 		Expect(t, ops.UpdatedAt.Equal(ops.DeletedAt.Unwrap()), BeTrue())
 	})
 
