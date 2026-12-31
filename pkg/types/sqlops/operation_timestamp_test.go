@@ -17,6 +17,7 @@ func TestCreationTime(t *testing.T) {
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		ops.MarkCreatedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+		Expect(t, ops.CreatedAt.Nanosecond(), Equal(0))
 	})
 
 	t.Run("UserMarked", func(t *testing.T) {
@@ -77,6 +78,7 @@ func TestCreationModificationTime(t *testing.T) {
 		ops.MarkModifiedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Nanosecond(), Equal(0))
 	})
 }
 
@@ -118,6 +120,7 @@ func TestCreationTimePrecise(t *testing.T) {
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		ops.MarkCreatedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+		Expect(t, ops.CreatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 	})
 
 	t.Run("UserMarked", func(t *testing.T) {
@@ -178,6 +181,7 @@ func TestCreationModificationTimePrecise(t *testing.T) {
 		ops.MarkModifiedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 	})
 }
 

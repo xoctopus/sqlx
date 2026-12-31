@@ -8,7 +8,7 @@
 @def builder.Update
 @def builder.And
 @def builder.CC
-@def builder.Neq
+@def builder.Eq
 @def driver.Value
 @def DeletionMarker
 --MarkDeletionByUnique
@@ -24,7 +24,7 @@ func (m *#T#) MarkDeletionBy#UniqueSuffix#(ctx #context.Context#) error {
 
 	conds := []#frag.Fragment#{
 		#UniqueConds#
-		#builder.CC#[#driver.Value#](T#T#.C(deletion)).AsCond(#builder.Neq#(v)),
+		#builder.CC#[#driver.Value#](T#T#.C(deletion)).AsCond(#builder.Eq#(v)),
 	}
 
 	_, err := #session.MustFor#(ctx, T#T#).Adaptor().Exec(

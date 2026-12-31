@@ -64,7 +64,7 @@ func (t *TimestampMilli) Scan(src any) error {
 		return fmt.Errorf("cannot sql.Scan() strfmt.Timestamp from: %#v", v)
 	}
 
-	if digital < 0 {
+	if digital <= 0 {
 		*t = TimestampMilliZero
 		return nil
 	}
@@ -94,6 +94,7 @@ func (t TimestampMilli) MarshalText() ([]byte, error) {
 func (t *TimestampMilli) UnmarshalText(data []byte) error {
 	s := string(data)
 	if len(s) == 0 || s == "0" {
+		*t = TimestampMilliZero
 		return nil
 	}
 	x, err := ParseTimestampMilli(s)
@@ -117,10 +118,12 @@ func (t *TimestampMilli) UnmarshalJSON(data []byte) error {
 }
 
 func (t TimestampMilli) Int() int64 {
+	if t.Time.IsZero() {
+		return 0
+	}
 	return t.UnixMilli()
 }
 
 func (t TimestampMilli) IsZero() bool {
-	unix := t.Int()
-	return unix == 0 || unix == TimestampMilliZero.Int()
+	return t.Time.IsZero() || t.UnixMilli() == 0
 }

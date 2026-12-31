@@ -15,7 +15,7 @@ type CreationTimePrecise struct {
 
 func (c *CreationTimePrecise) MarkCreatedAt() {
 	if c.CreatedAt.IsZero() {
-		c.CreatedAt = sqltime.AsTimestampMilli(time.Now())
+		c.CreatedAt = sqltime.AsTimestampMilli(time.Now().Truncate(time.Millisecond))
 	}
 }
 
@@ -27,7 +27,7 @@ type CreationModificationTimePrecise struct {
 }
 
 func (cu *CreationModificationTimePrecise) MarkModifiedAt() {
-	cu.UpdatedAt = sqltime.AsTimestampMilli(time.Now())
+	cu.UpdatedAt = sqltime.AsTimestampMilli(time.Now().Truncate(time.Millisecond))
 }
 
 func (cu *CreationModificationTimePrecise) MarkCreatedAt() {

@@ -446,7 +446,7 @@ func (m *User) MarkDeletionByID(ctx context.Context) error {
 	}
 	conds := []frag.Fragment{
 		TUser.ID.AsCond(builder.Eq(m.ID)),
-		builder.CC[driver.Value](TUser.C(deletion)).AsCond(builder.Neq(v)),
+		builder.CC[driver.Value](TUser.C(deletion)).AsCond(builder.Eq(v)),
 	}
 	_, err := session.MustFor(ctx, TUser).Adaptor().Exec(
 		ctx,
@@ -470,7 +470,7 @@ func (m *User) MarkDeletionByUserID(ctx context.Context) error {
 	}
 	conds := []frag.Fragment{
 		TUser.UserID.AsCond(builder.Eq(m.UserID)),
-		builder.CC[driver.Value](TUser.C(deletion)).AsCond(builder.Neq(v)),
+		builder.CC[driver.Value](TUser.C(deletion)).AsCond(builder.Eq(v)),
 	}
 	_, err := session.MustFor(ctx, TUser).Adaptor().Exec(
 		ctx,

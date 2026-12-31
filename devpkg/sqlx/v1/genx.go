@@ -194,7 +194,6 @@ func (x *g) Generate(c genx.Context, t types.Type) error {
 					s.ArgExposeUnsafe(ctx, _builder, "Col").WithName("builder.Col"),
 					s.ArgExposeUnsafe(ctx, _builder, "CC").WithName("builder.CC"),
 					s.ArgExposeUnsafe(ctx, _builder, "Eq").WithName("builder.Eq"),
-					s.ArgExposeUnsafe(ctx, _builder, "Neq").WithName("builder.Neq"),
 					s.ArgExposeUnsafe(ctx, _session, "MustFor").WithName("session.MustFor"),
 					s.ArgExposeUnsafe(ctx, _helper, "Scan").WithName("helper.Scan"),
 				}

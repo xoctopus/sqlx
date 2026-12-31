@@ -2,6 +2,8 @@ package types_test
 
 import (
 	"database/sql/driver"
+	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,6 +21,7 @@ func TestOperationDatetime(t *testing.T) {
 			Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 			ops.MarkCreatedAt()
 			Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+			Expect(t, ops.CreatedAt.Nanosecond(), Equal(0))
 		})
 		t.Run("UserMarked", func(t *testing.T) {
 			ts := sqltime.AsDatetime(time.Now())
@@ -62,6 +65,7 @@ func TestOperationDatetime(t *testing.T) {
 			ops.MarkModifiedAt()
 			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
 			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Nanosecond(), Equal(0))
 		})
 	})
 
@@ -75,7 +79,14 @@ func TestOperationDatetime(t *testing.T) {
 
 		col, _, defv := ops.SoftDeletion()
 		Expect(t, col, Equal("DeletedAt"))
-		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeZero))
+		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeEpoch))
+
+		t.Run("OmitZeroDeletedAtJSON", func(t *testing.T) {
+			var zero types.OperationDatetime
+			data, err := json.Marshal(zero)
+			Expect(t, err, Succeed())
+			Expect(t, strings.Contains(string(data), "deletedAt"), BeFalse())
+		})
 
 		t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
 			ops := types.OperationDatetime{}
@@ -98,6 +109,7 @@ func TestOperationDatetimePrecise(t *testing.T) {
 			Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 			ops.MarkCreatedAt()
 			Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+			Expect(t, ops.CreatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 		})
 		t.Run("UserMarked", func(t *testing.T) {
 			ts := sqltime.AsDatetime(time.Now())
@@ -141,6 +153,7 @@ func TestOperationDatetimePrecise(t *testing.T) {
 			ops.MarkModifiedAt()
 			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
 			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 		})
 	})
 
@@ -154,7 +167,14 @@ func TestOperationDatetimePrecise(t *testing.T) {
 
 		col, _, defv := ops.SoftDeletion()
 		Expect(t, col, Equal("DeletedAt"))
-		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeZero))
+		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeEpochPrecision))
+
+		t.Run("OmitZeroDeletedAtJSON", func(t *testing.T) {
+			var zero types.OperationDatetimePrecise
+			data, err := json.Marshal(zero)
+			Expect(t, err, Succeed())
+			Expect(t, strings.Contains(string(data), "deletedAt"), BeFalse())
+		})
 
 		t.Run("MarkDeletedAtRefreshesExisting", func(t *testing.T) {
 			ops := types.OperationDatetimePrecise{}

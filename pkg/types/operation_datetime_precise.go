@@ -15,7 +15,7 @@ type CreationDatetimeMilli struct {
 
 func (c *CreationDatetimeMilli) MarkCreatedAt() {
 	if c.CreatedAt.IsZero() {
-		c.CreatedAt.Time = time.Now()
+		c.CreatedAt = sqltime.AsDatetime(time.Now().Truncate(time.Millisecond))
 	}
 }
 
@@ -34,18 +34,18 @@ func (cu *CreationModificationDatetimePrecise) MarkCreatedAt() {
 }
 
 func (cu *CreationModificationDatetimePrecise) MarkModifiedAt() {
-	cu.UpdatedAt.Time = time.Now()
+	cu.UpdatedAt = sqltime.AsDatetime(time.Now().Truncate(time.Millisecond))
 }
 
 // CreationModificationDeletionDatetimePrecise adds soft-deletion DeletedAt.
 type CreationModificationDeletionDatetimePrecise struct {
 	CreationModificationDatetimePrecise
 	// DeletedAt 删除日期时间(毫秒)
-	DeletedAt sqltime.Datetime `db:"f_deleted_at,precision=3,default='0001-01-01 00:00:00.000'" json:"deletedAt"`
+	DeletedAt sqltime.Datetime `db:"f_deleted_at,precision=3,default='1970-01-01 00:00:00.000'" json:"deletedAt,omitzero"`
 }
 
 func (cud CreationModificationDeletionDatetimePrecise) SoftDeletion() (string, []string, driver.Value) {
-	return "DeletedAt", []string{"UpdatedAt"}, sqltime.DatetimeZero
+	return "DeletedAt", []string{"UpdatedAt"}, sqltime.DatetimeEpochPrecision
 }
 
 func (cud *CreationModificationDeletionDatetimePrecise) MarkDeletedAt() {

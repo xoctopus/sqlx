@@ -2,6 +2,8 @@ package sqlops_test
 
 import (
 	"database/sql/driver"
+	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +19,7 @@ func TestCreationDatetime(t *testing.T) {
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		ops.MarkCreatedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+		Expect(t, ops.CreatedAt.Nanosecond(), Equal(0))
 	})
 
 	t.Run("UserMarked", func(t *testing.T) {
@@ -77,6 +80,7 @@ func TestCreationModificationDatetime(t *testing.T) {
 		ops.MarkModifiedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Nanosecond(), Equal(0))
 	})
 }
 
@@ -109,6 +113,9 @@ func TestCreationModificationDeletionDatetime(t *testing.T) {
 		Expect(t, col, Equal("DeletedAt"))
 		Expect(t, with, Equal([]string{"UpdatedAt"}))
 		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeEpoch))
+		data, err := json.Marshal(ops)
+		Expect(t, err, Succeed())
+		Expect(t, strings.Contains(string(data), "deletedAt"), BeFalse())
 	})
 }
 
@@ -118,6 +125,7 @@ func TestCreationDatetimeMilli(t *testing.T) {
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		ops.MarkCreatedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+		Expect(t, ops.CreatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 	})
 
 	t.Run("UserMarked", func(t *testing.T) {
@@ -178,6 +186,7 @@ func TestCreationModificationDatetimePrecise(t *testing.T) {
 		ops.MarkModifiedAt()
 		Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 		Expect(t, ops.UpdatedAt.IsZero(), BeFalse())
+		Expect(t, ops.UpdatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 	})
 }
 
@@ -210,5 +219,8 @@ func TestCreationModificationDeletionDatetimePrecise(t *testing.T) {
 		Expect(t, col, Equal("DeletedAt"))
 		Expect(t, with, Equal([]string{"UpdatedAt"}))
 		Expect(t, defv, Equal[driver.Value](sqltime.DatetimeEpochPrecision))
+		data, err := json.Marshal(ops)
+		Expect(t, err, Succeed())
+		Expect(t, strings.Contains(string(data), "deletedAt"), BeFalse())
 	})
 }

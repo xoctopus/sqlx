@@ -1,8 +1,11 @@
 package sqlx
 
 import (
+	"go/types"
 	"testing"
 
+	s "github.com/xoctopus/genx/pkg/snippet"
+	"github.com/xoctopus/typx/pkg/typx"
 	. "github.com/xoctopus/x/testx"
 )
 
@@ -35,4 +38,34 @@ func TestParseDirectiveOptions(t *testing.T) {
 			})
 		}
 	})
+}
+
+func TestModel_DeletionMarker(t *testing.T) {
+	pkg := types.NewPackage("example.com/demo", "demo")
+	emptySig := types.NewSignatureType(nil, nil, nil, nil, nil, false)
+	delIface := types.NewInterfaceType([]*types.Func{
+		types.NewFunc(0, pkg, "MarkDeletedAt", emptySig),
+	}, nil).Complete()
+	modIface := types.NewInterfaceType([]*types.Func{
+		types.NewFunc(0, pkg, "MarkModifiedAt", emptySig),
+	}, nil).Complete()
+
+	makeModel := func(name, method string) *Model {
+		obj := types.NewTypeName(0, pkg, name, nil)
+		named := types.NewNamed(obj, types.NewStruct(nil, nil), nil)
+		recv := types.NewVar(0, pkg, "m", types.NewPointer(named))
+		named.AddMethod(types.NewFunc(0, pkg, method, types.NewSignatureType(recv, nil, nil, nil, nil, false)))
+		return &Model{
+			typ:                 typx.NewTType(named),
+			ptr:                 typx.NewTType(types.NewPointer(named)),
+			tDeletionMarker:     delIface,
+			tModificationMarker: modIface,
+		}
+	}
+
+	delModel := makeModel("DelOnly", "MarkDeletedAt")
+	Expect(t, delModel.DeletionMarker(), NotBeNil[s.Snippet]())
+
+	modModel := makeModel("ModOnly", "MarkModifiedAt")
+	Expect(t, modModel.DeletionMarker(), BeNil[s.Snippet]())
 }

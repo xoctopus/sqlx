@@ -123,6 +123,16 @@ func TestSqlTime_Timestamp(t *testing.T) {
 			Expect(t, x.Scan("invalid"), Failed())
 			Expect(t, x.Scan(int64(-1)), Succeed())
 			Expect(t, x, Equal(TimestampZero))
+			Expect(t, x.Scan(int64(0)), Succeed())
+			Expect(t, x, Equal(TimestampZero))
+			Expect(t, x.Unwrap().IsZero(), BeTrue())
+			Expect(t, x.IsZero(), BeTrue())
+			Expect(t, x.Int(), Equal(int64(0)))
+			Expect(t, x.Scan([]byte("0")), Succeed())
+			Expect(t, x, Equal(TimestampZero))
+			Expect(t, x.Unwrap().IsZero(), BeTrue())
+			Expect(t, x.IsZero(), BeTrue())
+			Expect(t, x.Int(), Equal(int64(0)))
 
 			for _, input := range inputs {
 				expect, _ := ParseTimestamp("1988-10-24 07:00:00")
@@ -139,6 +149,8 @@ func TestSqlTime_Timestamp(t *testing.T) {
 			dv, err := TimestampZero.Value()
 			Expect(t, err, Succeed())
 			Expect(t, dv, Equal[driver.Value](int64(0)))
+			Expect(t, TimestampZero.Int(), Equal(int64(0)))
+			Expect(t, TimestampZero.IsZero(), BeTrue())
 		})
 		t.Run("TimestampMilli", func(t *testing.T) {
 			inputs := []any{
@@ -152,6 +164,16 @@ func TestSqlTime_Timestamp(t *testing.T) {
 			Expect(t, y.Scan("invalid"), Failed())
 			Expect(t, y.Scan(int64(-1)), Succeed())
 			Expect(t, y, Equal(TimestampMilliZero))
+			Expect(t, y.Scan(int64(0)), Succeed())
+			Expect(t, y, Equal(TimestampMilliZero))
+			Expect(t, y.Unwrap().IsZero(), BeTrue())
+			Expect(t, y.IsZero(), BeTrue())
+			Expect(t, y.Int(), Equal(int64(0)))
+			Expect(t, y.Scan([]byte("0")), Succeed())
+			Expect(t, y, Equal(TimestampMilliZero))
+			Expect(t, y.Unwrap().IsZero(), BeTrue())
+			Expect(t, y.IsZero(), BeTrue())
+			Expect(t, y.Int(), Equal(int64(0)))
 
 			for _, input := range inputs {
 				expect, _ := ParseTimestampMilli("1988-10-24 07:00:00.123")
@@ -168,6 +190,8 @@ func TestSqlTime_Timestamp(t *testing.T) {
 			dv, err := TimestampMilliZero.Value()
 			Expect(t, err, Succeed())
 			Expect(t, dv, Equal[driver.Value](int64(0)))
+			Expect(t, TimestampMilliZero.Int(), Equal(int64(0)))
+			Expect(t, TimestampMilliZero.IsZero(), BeTrue())
 		})
 	})
 
@@ -205,14 +229,20 @@ func TestSqlTime_Timestamp(t *testing.T) {
 			Expect(t, x1.UnmarshalText(text), Succeed())
 			Expect(t, x1, Equal(ts))
 			Expect(t, x1.UnmarshalText([]byte{}), Succeed())
+			Expect(t, x1, Equal(TimestampZero))
+			Expect(t, x1.UnmarshalText(text), Succeed())
 			Expect(t, x1.UnmarshalText([]byte("0")), Succeed())
+			Expect(t, x1, Equal(TimestampZero))
 			Expect(t, x1.UnmarshalText([]byte("invalid")), Failed())
 
 			x2 := TimestampMilli{}
 			Expect(t, x2.UnmarshalText(text), Succeed())
 			Expect(t, x2, Equal(tp))
 			Expect(t, x2.UnmarshalText([]byte{}), Succeed())
+			Expect(t, x2, Equal(TimestampMilliZero))
+			Expect(t, x2.UnmarshalText(text), Succeed())
 			Expect(t, x2.UnmarshalText([]byte("0")), Succeed())
+			Expect(t, x2, Equal(TimestampMilliZero))
 			Expect(t, x2.UnmarshalText([]byte("invalid")), Failed())
 		})
 
@@ -253,6 +283,7 @@ func TestSqlTime_Datetime(t *testing.T) {
 		inputs := []any{
 			tt,
 			[]byte("1988-10-24 07:00:00.123"),
+			"1988-10-24 07:00:00.123",
 		}
 		for _, input := range inputs {
 			Expect(t, datetime.Scan(input), Succeed())
@@ -271,6 +302,62 @@ func TestSqlTime_Datetime(t *testing.T) {
 		t.Run("ScanFromInvalid", func(t *testing.T) {
 			Expect(t, datetime.Scan([]byte("invalid_layout")), Failed())
 			Expect(t, datetime.Scan("invalid_type"), Failed())
+			Expect(t, datetime.Scan(123), Failed())
+		})
+
+		t.Run("ZeroAndEpoch", func(t *testing.T) {
+			dv, err := DatetimeZero.Value()
+			Expect(t, err, Succeed())
+			Expect(t, dv, Equal[driver.Value](DatetimeEpoch))
+
+			Expect(t, DatetimeUnixZero.IsZero(), BeTrue())
+			dv, err = DatetimeUnixZero.Value()
+			Expect(t, err, Succeed())
+			Expect(t, dv, Equal[driver.Value](DatetimeEpoch))
+
+			zeroInputs := []any{
+				time.Time{},
+				time.Date(1970, 1, 1, 0, 0, 0, 0, UTC),
+				time.Date(1970, 1, 1, 0, 0, 0, 0, CST),
+				time.Date(1970, 1, 1, 0, 0, 0, 0, JST),
+				[]byte("1970-01-01 00:00:00"),
+				[]byte("1970-01-01 00:00:00.000"),
+				"1970-01-01 00:00:00",
+				"1970-01-01 00:00:00.000",
+			}
+			for _, input := range zeroInputs {
+				var d Datetime
+				Expect(t, d.Scan(input), Succeed())
+				Expect(t, d, Equal(DatetimeZero))
+				Expect(t, d.IsZero(), BeTrue())
+				Expect(t, d.String(), Equal(""))
+				text, err := d.MarshalText()
+				Expect(t, err, Succeed())
+				Expect(t, text, Equal([]byte("")))
+				data, err := d.MarshalJSON()
+				Expect(t, err, Succeed())
+				Expect(t, data, Equal([]byte(`""`)))
+				v, err := d.Value()
+				Expect(t, err, Succeed())
+				Expect(t, v, Equal[driver.Value](DatetimeEpoch))
+			}
+
+			var nonZero Datetime
+			Expect(t, nonZero.Scan(time.Date(1970, 1, 1, 0, 0, 0, 1e6, CST)), Succeed())
+			Expect(t, nonZero.IsZero(), BeFalse())
+
+			epochCST := Datetime{Timestamp: Timestamp{Time: time.Date(1970, 1, 1, 0, 0, 0, 0, CST)}}
+			Expect(t, epochCST.IsZero(), BeTrue())
+			v, err := epochCST.Value()
+			Expect(t, err, Succeed())
+			Expect(t, v, Equal[driver.Value](DatetimeEpoch))
+			Expect(t, epochCST.String(), Equal(""))
+			text, err := epochCST.MarshalText()
+			Expect(t, err, Succeed())
+			Expect(t, text, Equal([]byte("")))
+			data, err := epochCST.MarshalJSON()
+			Expect(t, err, Succeed())
+			Expect(t, data, Equal([]byte(`""`)))
 		})
 	})
 }

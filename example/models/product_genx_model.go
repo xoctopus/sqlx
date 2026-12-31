@@ -458,7 +458,7 @@ func (m *Product) MarkDeletionByID(ctx context.Context) error {
 	}
 	conds := []frag.Fragment{
 		TProduct.ID.AsCond(builder.Eq(m.ID)),
-		builder.CC[driver.Value](TProduct.C(deletion)).AsCond(builder.Neq(v)),
+		builder.CC[driver.Value](TProduct.C(deletion)).AsCond(builder.Eq(v)),
 	}
 	_, err := session.MustFor(ctx, TProduct).Adaptor().Exec(
 		ctx,
@@ -483,7 +483,7 @@ func (m *Product) MarkDeletionByProductIDAndDeletedAt(ctx context.Context) error
 	conds := []frag.Fragment{
 		TProduct.ProductID.AsCond(builder.Eq(m.ProductID)),
 		TProduct.DeletedAt.AsCond(builder.Eq(m.DeletedAt)),
-		builder.CC[driver.Value](TProduct.C(deletion)).AsCond(builder.Neq(v)),
+		builder.CC[driver.Value](TProduct.C(deletion)).AsCond(builder.Eq(v)),
 	}
 	_, err := session.MustFor(ctx, TProduct).Adaptor().Exec(
 		ctx,

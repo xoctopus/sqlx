@@ -352,7 +352,7 @@ func (m *Model) ModificationMarker() s.Snippet {
 
 func (m *Model) DeletionMarker() s.Snippet {
 	if m.tDeletionMarker != nil &&
-		(m.typ.Implements(m.tDeletionMarker) || m.ptr.Implements(m.tModificationMarker)) {
+		(m.typ.Implements(m.tDeletionMarker) || m.ptr.Implements(m.tDeletionMarker)) {
 		return s.Block("m.MarkDeletedAt()")
 	}
 	return nil

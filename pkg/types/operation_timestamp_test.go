@@ -19,6 +19,7 @@ func TestOperationTimestamp(t *testing.T) {
 			Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 			ops.MarkCreatedAt()
 			Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+			Expect(t, ops.CreatedAt.Nanosecond(), Equal(0))
 		})
 		t.Run("UserMarked", func(t *testing.T) {
 			ts := sqltime.AsTimestamp(time.Now())
@@ -62,6 +63,7 @@ func TestOperationTimestamp(t *testing.T) {
 			ops.MarkModifiedAt()
 			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
 			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Nanosecond(), Equal(0))
 		})
 	})
 
@@ -98,6 +100,7 @@ func TestOperationTimestampPrecise(t *testing.T) {
 			Expect(t, ops.CreatedAt.IsZero(), BeTrue())
 			ops.MarkCreatedAt()
 			Expect(t, ops.CreatedAt.IsZero(), BeFalse())
+			Expect(t, ops.CreatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 		})
 		t.Run("UserMarked", func(t *testing.T) {
 			ts := sqltime.AsTimestampMilli(time.Now())
@@ -141,6 +144,7 @@ func TestOperationTimestampPrecise(t *testing.T) {
 			ops.MarkModifiedAt()
 			Expect(t, old.Equal(ops.CreatedAt.Unwrap()), BeTrue())
 			Expect(t, ops.UpdatedAt.Unwrap().After(old.Unwrap()), BeTrue())
+			Expect(t, ops.UpdatedAt.Nanosecond()%int(time.Millisecond), Equal(0))
 		})
 	})
 
