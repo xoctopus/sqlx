@@ -8,7 +8,7 @@ import (
 )
 
 // User 用户表V2
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_user
 // @model pk=ID
 // @model uidx=ui_user_id;UserID

@@ -67,13 +67,11 @@ func TestUser_Create_Backfill(t *testing.T) {
 				session.New(stubAdaptor{res: tc.res}, "test"),
 			)
 			u := &models.User{
-				RelUser: models.RelUser{UserID: 1001},
-				UserMeta: models.UserMeta{
-					Username: "alice",
-					Email:    "alice@example.com",
-					Phone:    "123",
-				},
-				UserState: models.UserState{Status: enums.USER_STATUS__ACTIVITY},
+				UserID:   1001,
+				Username: "alice",
+				Email:    "alice@example.com",
+				Phone:    "123",
+				Status:   enums.USER_STATUS__ACTIVITY,
 			}
 			Expect(t, u.Create(ctx), Succeed())
 			Expect(t, u.ID, Equal(tc.wantID))
@@ -109,10 +107,10 @@ func TestShipment_Create_Backfill_Hack(t *testing.T) {
 			})
 
 			m := &models.Shipment{
-				RelOrder:      models.RelOrder{OrderID: 1001},
-				RelShipmentNo: models.RelShipmentNo{TrackingNo: "TRK-1001"},
-				ShipmentMeta:  models.ShipmentMeta{Carrier: "sf"},
-				ShipmentState: models.ShipmentState{Status: enums.SHIPMENT_STATUS__CREATED},
+				OrderID:    1001,
+				TrackingNo: "TRK-1001",
+				Carrier:    "sf",
+				Status:     enums.SHIPMENT_STATUS__CREATED,
 			}
 			Expect(t, m.Create(ctx), Succeed())
 			Expect(t, m.ID > 0, BeTrue())

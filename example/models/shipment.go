@@ -7,7 +7,7 @@ import (
 )
 
 // Shipment 物流
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_shipment
 // @model Register=Catalog
 // @model pk=ID

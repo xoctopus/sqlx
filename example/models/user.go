@@ -6,7 +6,7 @@ import (
 )
 
 // User 用户
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_user
 // @model Register=Catalog
 // @model pk=ID

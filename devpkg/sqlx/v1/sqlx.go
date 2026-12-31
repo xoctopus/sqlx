@@ -32,6 +32,11 @@ func NewModel(g genx.Context, t types.Type) *Model {
 	must.BeTrueF(types.Identical(e.Type(), t), "")
 
 	doc := docx.Parse(e.Doc())
+	directive, ok := doc.Directive(identifier)
+	if !ok || !directive.Enabled() {
+		return nil
+	}
+	crud := parseDirectiveOptions(e.Name(), directive.Parameter())
 
 	m := &Model{
 		typ:    x,
@@ -42,6 +47,7 @@ func NewModel(g genx.Context, t types.Type) *Model {
 			AttrTableName: "t_" + stringsx.LowerSnakeCase(x.Name()),
 		},
 		desc: doc.Descriptions(e.Name()),
+		crud: crud,
 	}
 
 	if p := g.PackageByPath("github.com/xoctopus/sqlx/pkg/types"); p != nil {
@@ -127,11 +133,29 @@ type Model struct {
 	autoGen *structs.Field
 	indexes []*def.KeyDefine
 	uniques []*def.KeyDefine
+	crud    bool
 
 	tSoftDeletion       types.Type
 	tCreationMarker     types.Type
 	tModificationMarker types.Type
 	tDeletionMarker     types.Type
+}
+
+func parseDirectiveOptions(typeName, param string) (crud bool) {
+	if strings.TrimSpace(param) == "" {
+		return false
+	}
+	for part := range strings.SplitSeq(param, ",") {
+		opt := strings.ToLower(strings.TrimSpace(part))
+		must.BeTrueF(opt != "", "invalid empty +genx:%s option on %s: %q", identifier, typeName, param)
+		switch opt {
+		case "crud":
+			crud = true
+		default:
+			must.BeTrueF(false, "unknown +genx:%s option %q on %s", identifier, opt, typeName)
+		}
+	}
+	return crud
 }
 
 func (m *Model) PrimaryColList() s.Snippet {

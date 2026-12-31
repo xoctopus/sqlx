@@ -11,7 +11,11 @@
 //
 // # Code Definition Conventions
 //
-//  1. Add `// +genx:model` comment to your model type.
+//  1. Add `// +genx:model` comment to your model type (type-level only;
+//     package-level `+genx:model` is ignored). By default only table/schema
+//     metadata is generated without CRUD methods. Add comma-separated option
+//     flags to enable extra code generation, e.g. `// +genx:model=crud`
+//     (unknown or empty options panic).
 //  2. Use `@model` annotations in its comment to configure the generator
 //     (e.g., `// @model TableName=t_product`, `// @model Register=Catalog`,
 //     `// @model pk=ID`, `// @model uidx=...`, `// @model idx=...`).
@@ -32,7 +36,7 @@
 //	var Catalog = builder.NewCatalog()
 //
 //	// Product 商品
-//	// +genx:model
+//	// +genx:model=crud
 //	// @model TableName=t_product
 //	// @model Register=Catalog
 //	// @model pk=ID

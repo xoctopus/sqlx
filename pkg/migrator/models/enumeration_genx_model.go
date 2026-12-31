@@ -2,14 +2,10 @@
 package models
 
 import (
-	"context"
 	"reflect"
 
 	"github.com/xoctopus/sqlx/pkg/builder"
 	"github.com/xoctopus/sqlx/pkg/builder/modeled"
-	"github.com/xoctopus/sqlx/pkg/frag"
-	"github.com/xoctopus/sqlx/pkg/helper"
-	"github.com/xoctopus/sqlx/pkg/session"
 )
 
 var TEnumeration *tEnumeration
@@ -135,66 +131,4 @@ func (m Enumeration) UniqueIndexes() map[string][]string {
 // ColumnRel presents soft foreign key of columns
 func (m Enumeration) ColumnRel() map[string][]string {
 	return map[string][]string{}
-}
-
-// Create inserts Enumeration to database
-func (m *Enumeration) Create(ctx context.Context) error {
-	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TEnumeration).Adaptor().Exec(
-		ctx,
-		builder.Insert().Into(
-			TEnumeration,
-			builder.Comment("Enumeration.Create"),
-		).Values(cols, values...),
-	)
-	return err
-}
-
-// List fetch Enumeration datalist with condition and additions
-func (m *Enumeration) List(ctx context.Context, cond builder.SqlCondition, adds builder.Additions, expects ...builder.Col) ([]Enumeration, error) {
-	cols := frag.Fragment(nil)
-	if len(expects) > 0 {
-		cols = builder.ColsOf(expects...)
-	}
-	conds := []frag.Fragment{cond}
-	adds = append(
-		adds,
-		builder.Where(builder.And(conds...)),
-		builder.Comment("Enumeration.List"),
-	)
-	rows, err := session.MustFor(ctx, TEnumeration).Adaptor().Query(
-		ctx,
-		builder.Select(cols).From(TEnumeration, adds...),
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	res := new([]Enumeration)
-	if err = helper.Scan(ctx, rows, res); err != nil {
-		return nil, err
-	}
-	return *res, nil
-}
-
-// Count record count of Enumeration match condition
-func (m *Enumeration) Count(ctx context.Context, cond builder.SqlCondition) (int64, error) {
-	conds := []frag.Fragment{cond}
-	adds := builder.Additions{
-		builder.Where(builder.And(conds...)),
-		builder.Comment("Enumeration.Count"),
-	}
-	rows, err := session.MustFor(ctx, TEnumeration).Adaptor().Query(
-		ctx,
-		builder.Select(builder.Count()).From(TEnumeration, adds...),
-	)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	count := int64(0)
-	if err = helper.Scan(ctx, rows, &count); err != nil {
-		return 0, err
-	}
-	return count, nil
 }

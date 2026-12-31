@@ -7,7 +7,7 @@ import (
 )
 
 // Order 订单
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_order
 // @model Register=Catalog
 // @model pk=ID

@@ -2,14 +2,10 @@
 package testdata
 
 import (
-	"context"
 	"reflect"
 
 	"github.com/xoctopus/sqlx/pkg/builder"
 	"github.com/xoctopus/sqlx/pkg/builder/modeled"
-	"github.com/xoctopus/sqlx/pkg/frag"
-	"github.com/xoctopus/sqlx/pkg/helper"
-	"github.com/xoctopus/sqlx/pkg/session"
 	"github.com/xoctopus/sqlx/pkg/types"
 )
 
@@ -152,66 +148,4 @@ func (m TestTable) UniqueIndexes() map[string][]string {
 // ColumnRel presents soft foreign key of columns
 func (m TestTable) ColumnRel() map[string][]string {
 	return map[string][]string{}
-}
-
-// Create inserts TestTable to database
-func (m *TestTable) Create(ctx context.Context) error {
-	cols, values := helper.CVsForInsertion(m)
-	_, err := session.MustFor(ctx, TTestTable).Adaptor().Exec(
-		ctx,
-		builder.Insert().Into(
-			TTestTable,
-			builder.Comment("TestTable.Create"),
-		).Values(cols, values...),
-	)
-	return err
-}
-
-// List fetch TestTable datalist with condition and additions
-func (m *TestTable) List(ctx context.Context, cond builder.SqlCondition, adds builder.Additions, expects ...builder.Col) ([]TestTable, error) {
-	cols := frag.Fragment(nil)
-	if len(expects) > 0 {
-		cols = builder.ColsOf(expects...)
-	}
-	conds := []frag.Fragment{cond}
-	adds = append(
-		adds,
-		builder.Where(builder.And(conds...)),
-		builder.Comment("TestTable.List"),
-	)
-	rows, err := session.MustFor(ctx, TTestTable).Adaptor().Query(
-		ctx,
-		builder.Select(cols).From(TTestTable, adds...),
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	res := new([]TestTable)
-	if err = helper.Scan(ctx, rows, res); err != nil {
-		return nil, err
-	}
-	return *res, nil
-}
-
-// Count record count of TestTable match condition
-func (m *TestTable) Count(ctx context.Context, cond builder.SqlCondition) (int64, error) {
-	conds := []frag.Fragment{cond}
-	adds := builder.Additions{
-		builder.Where(builder.And(conds...)),
-		builder.Comment("TestTable.Count"),
-	}
-	rows, err := session.MustFor(ctx, TTestTable).Adaptor().Query(
-		ctx,
-		builder.Select(builder.Count()).From(TTestTable, adds...),
-	)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	count := int64(0)
-	if err = helper.Scan(ctx, rows, &count); err != nil {
-		return 0, err
-	}
-	return count, nil
 }

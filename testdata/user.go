@@ -3,7 +3,7 @@ package testdata
 import "github.com/xoctopus/sqlx/pkg/types"
 
 // User 用户
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_user
 // @model pk=ID
 // @model uidx=ui_user_id;UserID;DeletedAt

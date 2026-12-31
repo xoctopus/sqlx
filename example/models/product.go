@@ -6,7 +6,7 @@ import (
 )
 
 // Product 商品
-// +genx:model
+// +genx:model=crud
 // @model TableName=t_product
 // @model Register=Catalog
 // @model pk=ID
